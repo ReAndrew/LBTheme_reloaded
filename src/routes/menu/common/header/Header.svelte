@@ -1,5 +1,6 @@
 <script lang="ts">
     import LiquidBounceLogo from "../../../../components/LiquidBounceLogo.svelte";
+    import {menuMotion} from "../background";
     import Account from "./account/Account.svelte";
     import AnimatedLogo from "./AnimatedLogo.svelte";
     import Notifications from "./Notifications.svelte";
@@ -13,7 +14,18 @@
     import {notification} from "./notification_store";
     import {isAnniversary} from "../../../../util/utils";
 
-    $: showAnniversaryLogo = $location === "/title" && isAnniversary();
+    let logo: HTMLDivElement;
+    $: isTitle = $location === "/title";
+    $: showAnniversaryLogo = isTitle && isAnniversary();
+
+    function spinLogo() {
+        const svg = logo.querySelector("svg");
+        if (!$menuMotion.enabled || !svg || svg.getAnimations().length) return;
+        svg.animate(
+            [{transform: "rotate(0deg)"}, {transform: "rotate(360deg)"}],
+            {duration: 680 * 100 / $menuMotion.speed, easing: "ease-in-out"}
+        );
+    }
 
     listen("accountManagerAddition", (e: AccountManagerAdditionEvent) => {
         if (!e.error) {
@@ -57,17 +69,19 @@
 </script>
 
 <div class="header">
-    <div class="logo-wrapper">
-        <div class="logo" class:visible={showAnniversaryLogo} aria-hidden={!showAnniversaryLogo}>
+    <div class="logo-wrapper" bind:this={logo}>
+        {#if showAnniversaryLogo}
             <AnimatedLogo/>
-        </div>
-        <div class="logo" class:visible={!showAnniversaryLogo} aria-hidden={showAnniversaryLogo}>
+        {:else}
             <LiquidBounceLogo
                     width="261.263px"
                     height="98px"
                     badgeFill="var(--accent-color)"
             />
-        </div>
+        {/if}
+        {#if isTitle}
+            <button type="button" class="spin-logo" aria-label="Spin LiquidBounce logo" on:click={spinLogo}></button>
+        {/if}
     </div>
 
     <Notifications/>
@@ -77,6 +91,8 @@
 
 <style lang="scss">
   .header {
+    position: relative;
+    container-type: inline-size;
     display: flex;
     justify-content: space-between;
     margin-bottom: 60px;
@@ -85,16 +101,31 @@
 
   .logo-wrapper {
     display: grid;
+    position: relative;
+    isolation: isolate;
+
+    // Keep the clear area attached to the logo while the sky moves behind it.
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -76px -146px;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(ellipse closest-side, #211b34 68%, transparent);
+    }
   }
 
-  .logo {
-    grid-area: 1 / 1;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity .2s ease;
+  .spin-logo {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 261.263px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
 
-    &.visible {
-      opacity: 1;
+    &:focus-visible {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 5px;
     }
   }
 </style>

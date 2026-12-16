@@ -6,6 +6,7 @@
     export let options: string[];
     export let value: string;
     export let title: string;
+    export let outlined = false;
 
     const dispatch = createEventDispatcher<{
         change: { value: string }
@@ -19,13 +20,13 @@
 
 <!-- svelte-ignore a11y-click-events-have-key-events -->
 <!-- svelte-ignore a11y-no-static-element-interactions -->
-<GenericSelect closeOnInternalClick={true}>
+<GenericSelect {outlined} closeOnInternalClick={true}>
     <span slot="title"><span class="title">{title}</span> {value}</span>
 
     <svelte:fragment slot="options">
         {#each options as o}
             <div on:click={() => handleOptionClick(o)} class="option" class:active={o === value}
-                 transition:slide|global={{ duration: 140 }}>{o}</div>
+                 transition:slide|global={{ duration: outlined ? 0 : 140 }}>{o}</div>
         {/each}
     </svelte:fragment>
 </GenericSelect>

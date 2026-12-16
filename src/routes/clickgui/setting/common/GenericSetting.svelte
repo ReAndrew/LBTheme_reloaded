@@ -10,6 +10,7 @@
     import IntSetting from "../IntSetting.svelte";
     import TogglableSetting from "../TogglableSetting.svelte";
     import ColorSetting from "../ColorSetting.svelte";
+    import BindVisibility from "../bind/BindVisibility.svelte";
     import TextSetting from "../TextSetting.svelte";
     import {slide} from "svelte/transition";
     import BindSetting from "../bind/BindSetting.svelte";
@@ -53,6 +54,8 @@
         <ConfigurableSetting {path} bind:setting={setting} on:change/>
     {:else if setting.valueType === "COLOR"}
         <ColorSetting bind:setting={setting} on:change/>
+    {:else if setting.valueType === "TEXT" && setting.name === "HiddenModules" && path.startsWith("hud.components.KeyBinds.")}
+        <BindVisibility {setting} on:change/>
     {:else if setting.valueType === "TEXT"}
         <TextSetting bind:setting={setting} on:change/>
     {:else if setting.valueType === "MUTABLE_LIST" }

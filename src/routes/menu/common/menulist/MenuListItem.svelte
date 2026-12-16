@@ -6,6 +6,7 @@
     export let imageText: string | null = null;
     export let imageTextBackgroundColor: string | null = null;
     export let title: string;
+    export let grid = false;
     export let favorite = false;
     export let dimmed = false;
 
@@ -16,7 +17,7 @@
 
 <!-- svelte-ignore a11y-click-events-have-key-events -->
 <!-- svelte-ignore a11y-no-static-element-interactions -->
-<div class="menu-list-item" class:dimmed on:dblclick={() => dispatch("dblclick")}>
+<div class="menu-list-item" class:grid class:dimmed on:dblclick={() => dispatch("dblclick")}>
     <div class="image">
         {#if !previewImageLoaded}
             <div class="loader">
@@ -149,6 +150,58 @@
       margin-right: 20px;
       opacity: 0;
       transition: ease opacity .2s;
+    }
+  }
+
+  .menu-list-item.grid {
+    grid-template-areas:
+      "a b c"
+      "d d d";
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    grid-template-rows: auto 48px;
+    gap: 12px;
+    padding: 18px;
+
+    .title {
+      align-self: center;
+      flex-wrap: wrap;
+      gap: 6px;
+
+      .text {
+        width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      :global(.tag) {
+        margin: 0;
+        transform: none;
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+
+    .subtitle {
+      overflow: hidden;
+      line-height: 1.3;
+      max-height: 48px;
+      min-width: 0;
+    }
+
+    .buttons {
+      align-items: center;
+
+      .active {
+        display: flex;
+        margin-right: 0;
+      }
+
+      &:focus-within .active {
+        opacity: 1;
+      }
     }
   }
 </style>

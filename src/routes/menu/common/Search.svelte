@@ -15,8 +15,11 @@
     $: layer.setOpen(value !== "");
 </script>
 
-<input class="search" type="text" placeholder="Search..." bind:value={value}
-       on:input={() => dispatch("search", {query: value})} spellcheck="false">
+<input class="search" type="text" placeholder="Search..." value={value}
+       on:input={(event) => {
+           value = event.currentTarget.value;
+           dispatch("search", {query: value});
+       }} spellcheck="false">
 
 <style lang="scss">
 
@@ -32,6 +35,7 @@
     background-repeat: no-repeat;
     background-position: 20px center;
     padding: 20px 20px 20px 60px;
+    min-width: 0;
     flex: 1;
   }
 </style>

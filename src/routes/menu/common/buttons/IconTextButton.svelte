@@ -4,13 +4,14 @@
     export let title: string;
     export let icon: string;
     export let disabled = false;
+    export let variant: "default" | "danger" | "success" = "default";
 
     const dispatch = createEventDispatcher();
 </script>
 
 <!-- svelte-ignore a11y-click-events-have-key-events -->
 <!-- svelte-ignore a11y-no-static-element-interactions -->
-<button class="icon-text-button" on:click={() => dispatch("click")} {disabled}>
+<button class="icon-text-button" data-variant={variant} on:click={() => dispatch("click")} {disabled}>
     <div class="icon">
         <img src="img/menu/{icon}" alt={title}>
     </div>
@@ -28,6 +29,16 @@
       overflow: hidden;
       background: linear-gradient(var(--menu-icon-text-button-accent-color), var(--menu-icon-text-button-accent-color)) left / 0 100% no-repeat var(--menu-icon-text-button-background-color);
       transition: ease opacity .2s, background-size .2s ease-out;
+
+      &[data-variant="danger"] {
+        --menu-icon-text-button-icon-background-color: var(--exit-color, #e63946);
+        --menu-icon-text-button-accent-color: var(--menu-icon-text-button-icon-background-color);
+      }
+
+      &[data-variant="success"] {
+        --menu-icon-text-button-icon-background-color: var(--add-color, #16a765);
+        --menu-icon-text-button-accent-color: color-mix(in srgb, var(--menu-icon-text-button-icon-background-color) 20%, transparent);
+      }
 
       &:not([disabled]):hover {
         &:hover {

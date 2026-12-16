@@ -69,9 +69,11 @@
 
     {#if expanded && value.value.length > 0}
         <div class="nested-settings" transition:fade|global={{ duration: 140 }}>
-            {#each value.value as setting, i (setting.name)}
-                <GenericSetting {path} bind:setting={value.value[i]} on:change/>
-            {/each}
+            <div class="settings-content">
+                {#each value.value as setting, i (setting.name)}
+                    <GenericSetting {path} bind:setting={value.value[i]} on:change/>
+                {/each}
+            </div>
         </div>
     {/if}
 </div>
@@ -88,7 +90,7 @@
     position: relative;
     min-width: 300px;
 
-    &.expanded {
+    &.expanded.has-nested-settings {
       .header {
         border-radius: 5px 5px 0 0;
       }
@@ -115,9 +117,15 @@
     z-index: 1000;
     border-radius: 0 0 5px 5px;
     background-color: var(--menu-wrapped-setting-content-background-color);
+    box-sizing: border-box;
+    border: 2px solid var(--accent-color);
+    border-top: 0;
+    width: 100%;
+  }
+
+  .settings-content {
     padding: 10px 13px;
     zoom: 1.5;
-    width: 100%;
   }
 </style>
 

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080">
+<style>
+  .twinkle { animation: twinkle 4s ease-in-out infinite alternate }
+  @keyframes twinkle { from {opacity:1} to {opacity:.84} }
+  @media (prefers-reduced-motion: reduce) { .twinkle { animation: none } }
+</style>
+<defs>
+  <radialGradient id="ray">
+    <stop stop-color="#e9cfee" stop-opacity=".6"/><stop offset=".4" stop-color="#bf98e7" stop-opacity=".25"/>
+    <stop offset="1" stop-color="#a282df" stop-opacity="0"/>
+  </radialGradient>
+  <g id="rays" opacity=".54" fill="url(#ray)">
+    <ellipse rx="8.5" ry="85"/><ellipse rx="55" ry="7"/><circle r="22"/>
+  </g>
+</defs>
+<g id="flares">
+  <g transform="translate(541.5 675) rotate(9)" class="twinkle"><use xlink:href="#rays"/><circle r="10" fill="#a88ec5"/></g>
+  <g transform="translate(1468 83) rotate(15) scale(.6)" class="twinkle" style="animation-delay:-2s"><use xlink:href="#rays"/><circle r="10" fill="#c9bbd1"/></g>
+  <g transform="translate(1621 117) rotate(-6) scale(.89)" class="twinkle" style="animation-delay:-5s"><use xlink:href="#rays"/><circle r="9" fill="#c9bbd1"/></g>
+  <g transform="translate(1339 979) rotate(-6) scale(.68)" class="twinkle" style="animation-delay:-7s"><use xlink:href="#rays"/><circle r="10.6" fill="#9b91a2"/></g>
+</g>
+</svg>

@@ -9,6 +9,7 @@
 
     export let setting: ModuleSetting;
     export let path: string;
+    export let hasExtraSettings = false;
 
     const cSetting = setting as TogglableSetting;
     const thisPath = `${path}.${cSetting.name}`;
@@ -17,7 +18,8 @@
 
     const enabledSetting = cSetting.value[0] as TBooleanSetting;
 
-    let nestedSettings = cSetting.value.slice(1);
+    const nestedSettings = cSetting.value.slice(1);
+    $: expandable = nestedSettings.length > 0 || hasExtraSettings;
 
     let expanded = localStorage.getItem(thisPath) === "true";
 
@@ -34,7 +36,7 @@
     }
 
     function toggleExpanded() {
-        if (nestedSettings.length === 0) return;
+        if (!expandable) return;
         expanded = !expanded;
     }
 </script>
@@ -43,8 +45,8 @@
     <!-- svelte-ignore a11y-no-static-element-interactions -->
     <div
             class="head"
-            class:expand={nestedSettings.length > 0}
-            class:expanded={expanded && nestedSettings.length > 0}
+            class:expand={expandable}
+            class:expanded={expanded && expandable}
             on:contextmenu|preventDefault={toggleExpanded}
     >
         <slot
@@ -59,16 +61,17 @@
             />
         </slot>
 
-        {#if nestedSettings.length > 0}
+        {#if expandable}
             <ExpandArrow bind:expanded/>
         {/if}
     </div>
 
-    {#if expanded}
+    {#if expanded && expandable}
         <div class="nested-settings">
             {#each nestedSettings as setting (setting.name)}
                 <GenericSetting path={thisPath} bind:setting on:change={handleChange}/>
             {/each}
+            <slot name="extra-settings"/>
         </div>
     {/if}
 </div>

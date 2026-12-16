@@ -166,7 +166,7 @@
 
 <BottomButtonWrapper>
     <ButtonContainer>
-        <IconTextButton icon="icon-plus-circle.svg" title="Add" on:click={() => addAccountModalVisible = true}/>
+        <IconTextButton icon="icon-plus-circle.svg" title="Add" variant="success" on:click={() => addAccountModalVisible = true}/>
         <IconTextButton icon="icon-plane.svg" title="Direct" on:click={() => directLoginModalVisible = true}/>
         <IconTextButton icon="icon-random.svg" disabled={validAccounts.length === 0} title="Random"
                         on:click={loginToRandomAccount}/>

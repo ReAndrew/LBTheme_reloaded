@@ -4,16 +4,27 @@
     import TextComponent from "../../menu/common/TextComponent.svelte";
     import {intToHex} from "../../../integration/util";
 
+    import {fallbackAlignment} from "./captionAlignment";
+
+    export let inEditor = false;
+    export let textAlignment: string | undefined = undefined;
+    $: alignment = textAlignment ?? $fallbackAlignment;
+
+    const preview: ClosedCaptionEntry[] = ["Footsteps", "Something falls"].map(text => ({
+        text, direction: "NONE", textColor: -1, backgroundColor: 0x99000000
+    }));
     let entries: ClosedCaptionEntry[] = [];
+
+    $: rows = inEditor && !entries.length ? preview : entries;
 
     listen("closedCaptions", (event: ClosedCaptionsEvent) => {
         entries = event.entries;
     });
 </script>
 
-{#if entries.length > 0}
-    <div class="closed-captions">
-        {#each entries as entry}
+{#if rows.length > 0}
+    <div class="closed-captions" class:left={alignment === "Left"} class:center={alignment === "Center"}>
+        {#each rows as entry}
             <div
                     class="closed-caption-entry"
                     style:color={intToHex(entry.textColor)}
@@ -44,6 +55,9 @@
     flex-direction: column-reverse;
     align-items: flex-end;
     gap: 2px;
+
+    &.left { align-items: flex-start; }
+    &.center { align-items: center; }
   }
 
   .closed-caption-entry {

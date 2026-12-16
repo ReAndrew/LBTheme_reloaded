@@ -1,12 +1,12 @@
 <script lang="ts">
-    import type {HudComponentCatalogEntry, Metadata} from "../../../../../integration/types";
+    import type {HudComponentCatalogEntry} from "../../../../../integration/types";
     import {onMount, tick} from "svelte";
-    import {addComponent, getComponentCatalog, getMetadata} from "../../../../../integration/rest";
+    import {addComponent, getComponentCatalog, getClientTheme} from "../../../../../integration/rest";
     import DrawerHudComponent from "./DrawerHudComponent.svelte";
     import {fly} from "svelte/transition";
     import {escapeLayer} from "../../../../../integration/escape";
 
-    let metadata: Metadata;
+    let themeId: string;
 
     let drawerShown = $state(false);
     let components: HudComponentCatalogEntry[] = $state([]);
@@ -16,12 +16,12 @@
     let query = $state("");
 
     onMount(async () => {
-        metadata = await getMetadata();
+        themeId = (await getClientTheme()).id;
         await refreshComponents();
     });
 
     async function refreshComponents() {
-        components = (await getComponentCatalog(metadata.id)).sort((a, b) => a.name.localeCompare(b.name));
+        components = (await getComponentCatalog(themeId)).sort((a, b) => a.name.localeCompare(b.name));
         filteredComponents = components.filter(c => c.name.toLowerCase().includes(query.toLowerCase()));
     }
 

@@ -9,5 +9,13 @@
     "verticalAlignment": "Bottom",
     "verticalOffset": 40
   },
+  "values": [
+    {
+      "type": "CHOOSE",
+      "name": "TextAlignment",
+      "value": "Right",
+      "choices": ["Left", "Center", "Right"]
+    }
+  ],
   "tweaks": ["DISABLE_SUBTITLE_OVERLAY"]
 }

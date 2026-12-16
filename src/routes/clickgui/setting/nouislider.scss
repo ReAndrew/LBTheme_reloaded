@@ -7,6 +7,11 @@
     height: 12px !important;
     width: 12px !important;
     transform: translate(-5px, 1px);
+    transition: transform 130ms ease-in-out;
+
+    &.noUi-active {
+        transform: translate(-5px, 1px) scale(1.2);
+    }
 }
 
 .noUi-handle::after,

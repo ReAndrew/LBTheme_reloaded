@@ -26,7 +26,14 @@ function connect() {
     };
 
     ws.onmessage = (event) => {
-        const json = JSON.parse(event.data);
+        // The client can send a truncated event if component serialization fails.
+        let json;
+        try {
+            json = JSON.parse(event.data);
+        } catch {
+            console.warn("[WS] Ignoring malformed JSON event");
+            return;
+        }
         const eventName = json.name;
         const eventData = json.event;
 

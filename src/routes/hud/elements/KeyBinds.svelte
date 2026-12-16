@@ -7,7 +7,11 @@
     import {UNKNOWN_KEY} from "../../../util/utils";
     import BindDisplay from "../../clickgui/setting/bind/BindDisplay.svelte";
 
+    let {columns = "Two", hiddenModules = ""}: {columns?: string; hiddenModules?: string} = $props();
     let modules: Module[] = $state([]);
+    const hidden = $derived(new Set(hiddenModules.split(",")));
+    const visible = $derived(modules.filter(m => !hidden.has(m.name)));
+    const double = $derived(columns === "Two" && visible.length > 1);
 
     async function updateModulesWithBinds() {
         modules = (await getModules()).filter(m => m.keyBind.boundKey !== UNKNOWN_KEY);
@@ -25,13 +29,13 @@
     });
 </script>
 
-<div class="keybinds">
+<div class="keybinds" class:double>
     <div class="header">
         <span class="title">Binds</span>
         <img class="icon" src="img/hud/keybinds/icon-keybinds.svg" alt="keybinds">
     </div>
-    <div class="entries">
-        {#each modules as m (m.name)}
+    <div class="entries" style:--rows={Math.ceil(visible.length / 2)}>
+        {#each visible as m (m.name)}
             <div class="row" class:enabled={m.enabled}>
                 <span class="module-name">{$spaceSeperatedNames ? convertToSpacedString(m.name) : m.name}</span>
                 <span class="key-bind" class:muted={!m.enabled}>
@@ -39,7 +43,7 @@
                 </span>
             </div>
         {:else}
-            <div class="no-binds">No key bindings</div>
+            <div class="no-binds">{modules.length ? "All binds hidden" : "No key bindings"}</div>
         {/each}
     </div>
 </div>
@@ -53,6 +57,18 @@
     font-size: 14px;
     min-width: 150px;
     max-width: 200px;
+  }
+
+  .keybinds.double {
+    min-width: 300px;
+    max-width: 400px;
+
+    .entries {
+      grid-auto-flow: column;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: repeat(var(--rows), auto);
+      column-gap: 20px;
+    }
   }
 
   .header {
@@ -74,6 +90,8 @@
   }
 
   .entries {
+    display: grid;
+    row-gap: 5px;
     background-color: var(--keybinds-header-background-color);
     padding: 6px 10px;
     color: var(--keybinds-text-color);
@@ -88,13 +106,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 5px;
     gap: 12px;
     min-width: 0;
-
-    &:last-child {
-      margin-bottom: 0;
-    }
 
     &.enabled {
       .module-name {

@@ -88,6 +88,16 @@
     min-width: 350px;
   }
 
+  @container (max-width: 1140px) {
+    .notifications {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(100%, 480px);
+      pointer-events: none;
+    }
+  }
+
   .notification {
     position: relative;
     width: 100%;

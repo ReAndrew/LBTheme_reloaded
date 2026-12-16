@@ -1,5 +1,6 @@
 name: Build
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -8,21 +9,22 @@ permissions:
   contents: write
 
 env:
-  ZIP_NAME: theme            # Name for the distribution archive
-  MARKETPLACE_ITEM_ID: 12345        # Replace with your actual marketplace item ID
+  ZIP_NAME: lb_reloaded
+  MARKETPLACE_ITEM_ID: ${{ vars.MARKETPLACE_ITEM_ID }}
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -32,6 +34,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Check Svelte and TypeScript
+        run: npm run check
 
       - name: Build project
         run: npm run build
@@ -52,30 +57,26 @@ jobs:
           TAG="build-$COMMIT_HASH-$(date +'%Y%m%d%H%M%S')"
           echo "version=$TAG" >> $GITHUB_OUTPUT
 
-      # Uncomment the sections below to enable GitHub releases and marketplace publishing
-      #
-      # - name: Create and push Git tag
-      #   run: |
-      #     git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      #     git config --local user.name "github-actions[bot]"
-      #     git tag ${{ steps.version_tag.outputs.version }}
-      #     git push origin ${{ steps.version_tag.outputs.version }}
-      #
-      # - name: Upload to GitHub Release
-      #   uses: softprops/action-gh-release@v1
-      #   with:
-      #     files: ${{ env.ZIP_NAME }}.zip
-      #     tag_name: ${{ steps.version_tag.outputs.version }}
-      #     prerelease: true
-      #     name: "Build Release ${{ steps.version_tag.outputs.version }}"
-      #
-      # - name: Upload to LiquidBounce Marketplace
-      #   run: |
-      #     curl -X POST \
-      #       "https://api.liquidbounce.net/api/v3/marketplace/${{ env.MARKETPLACE_ITEM_ID }}/revisions" \
-      #       -H "Authorization: Bearer ${{ secrets.API_TOKEN }}" \
-      #       -F "file=@${{ env.ZIP_NAME }}.zip" \
-      #       -F "version=${{ steps.version_tag.outputs.version }}" \
-      #       -F "changelog=Automated build from commit ${{ github.sha }}" \
-      #       -F "channel=alpha" \
-      #       --fail-with-body
+      - name: Create tag and GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version_tag.outputs.version }}
+        run: |
+          gh release create "$TAG" "$ZIP_NAME.zip" --target "$GITHUB_SHA" --prerelease \
+            --title "LiquidBounce ReLoaded $TAG" --notes "Automated build from $GITHUB_SHA"
+
+      - name: Upload to LiquidBounce Marketplace
+        if: env.MARKETPLACE_ITEM_ID != ''
+        env:
+          API_TOKEN: ${{ secrets.API_TOKEN }}
+          TAG: ${{ steps.version_tag.outputs.version }}
+        run: |
+          [[ "$MARKETPLACE_ITEM_ID" =~ ^[1-9][0-9]*$ ]] || { echo "Invalid marketplace item ID"; exit 1; }
+          test -n "$API_TOKEN" || { echo "Missing API_TOKEN secret"; exit 1; }
+          curl --fail --silent --show-error --output /dev/null \
+            "https://api.liquidbounce.net/api/v3/marketplace/$MARKETPLACE_ITEM_ID/revisions" \
+            -H "Authorization: Bearer $API_TOKEN" \
+            -F "file=@$ZIP_NAME.zip" \
+            -F "version=$TAG" \
+            -F "changelog=Automated build from commit $GITHUB_SHA" \
+            -F "channel=alpha"

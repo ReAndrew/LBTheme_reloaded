@@ -8,6 +8,7 @@
     import MenuListItem from "../common/menulist/MenuListItem.svelte";
     import MenuListItemButton from "../common/menulist/MenuListItemButton.svelte";
     import {onDestroy, onMount} from "svelte";
+    import {persistentDataLoaded, setItem} from "../../../integration/persistent_storage";
     import {
         openLink,
         connectToServer,
@@ -33,7 +34,6 @@
     import DirectConnectModal from "./DirectConnectModal.svelte";
     import EditServerModal from "./EditServerModal.svelte";
     import ButtonSetting from "../common/setting/ButtonSetting.svelte";
-    import Divider from "../common/optionbar/Divider.svelte";
     import WrappedSetting from "../common/setting/WrappedSetting.svelte";
     import SwitchSetting from "../common/setting/SwitchSetting.svelte";
     import {
@@ -44,6 +44,50 @@
         serversStore
     } from "./server_store";
 
+    import PlayerCount from "./PlayerCount.svelte";
+
+    const favoritesKey = "lb_reloaded.favoriteServers";
+    let favorites = new Set<string>();
+    let ready = false;
+
+    function saveFavorites() {
+        favorites = new Set(favorites);
+        void setItem(favoritesKey, JSON.stringify([...favorites]));
+    }
+
+    function toggleFavorite(address: string) {
+        if (!favorites.delete(address)) favorites.add(address);
+        saveFavorites();
+    }
+
+    function serverEdited(event: CustomEvent<{address: string}>) {
+        const old = currentEditServer?.address;
+        if (old && old !== event.detail.address && favorites.has(old)) {
+            if (!servers.some(s => s.id !== currentEditServer?.id && s.address === old)) favorites.delete(old);
+            favorites.add(event.detail.address);
+            saveFavorites();
+        }
+        return refreshServers();
+    }
+
+    const gridKey = "lb_reloaded.serverGrid";
+    let grid = false;
+    persistentDataLoaded.then(() => {
+        try {
+            const stored = JSON.parse(localStorage.getItem(favoritesKey) ?? "[]");
+            if (Array.isArray(stored)) favorites = new Set(stored.filter(a => typeof a === "string"));
+        } catch {
+            // Ignore malformed storage from an earlier session.
+        }
+        ready = true;
+        grid = localStorage.getItem(gridKey) === "true";
+    });
+
+    function toggleGrid() {
+        grid = !grid;
+        void setItem(gridKey, String(grid));
+    }
+
     let onlineOnly = false;
     let searchQuery = "";
     let addServerModalVisible = false;
@@ -53,7 +97,11 @@
     let currentEditServer: Server | null = null;
 
     $: {
-        let combined = [...servers, ...lanServers];
+        let combined = [
+            ...servers.filter(s => favorites.has(s.address)),
+            ...servers.filter(s => !favorites.has(s.address)),
+            ...lanServers
+        ];
         if (onlineOnly) {
             combined = combined.filter(s => s.ping > 0);
         }
@@ -113,8 +161,9 @@
         clearServerPrefetch();
     });
 
-    async function removeServer(index: number) {
-        await removeServerRest(index);
+    async function removeServer(server: Server) {
+        if (!ready || server.lan || favorites.has(server.address)) return;
+        await removeServerRest(server.id);
         await refreshServers();
     }
 
@@ -144,7 +193,9 @@
 
     async function handleServerSort(e: CustomEvent<{ newOrder: number[]; complete: () => void }>) {
         try {
-            await orderServers(e.detail.newOrder);
+            // Drag indices refer to the grouped view, while the API expects original IDs.
+            const ordered = e.detail.newOrder.map(index => renderedServers[index]);
+            await orderServers(ordered.map(server => server.id));
             await refreshServers();
         } finally {
             e.detail.complete();
@@ -178,34 +229,58 @@
 
 {#if currentEditServer}
     <EditServerModal bind:visible={editServerModalVisible} address={currentEditServer.address}
-                     name={currentEditServer.name} on:serverEdit={refreshServers} id={currentEditServer.id}
+                     name={currentEditServer.name} on:serverEdit={serverEdited} id={currentEditServer.id}
+                     favorite={favorites.has(currentEditServer.address)} {ready}
+                     on:toggleFavorite={() => currentEditServer && toggleFavorite(currentEditServer.address)}
                      resourcePackPolicy={currentEditServer.resourcePackPolicy}/>
 {/if}
 
 <DirectConnectModal bind:visible={directConnectModalVisible}/>
 
 <OptionBar>
-    <Search on:search={handleSearch}/>
+    <div class="server-tools">
+        <div class="filters">
+            <Search on:search={handleSearch}/>
+            <button class="view-toggle" type="button" aria-label="Grid view" aria-pressed={grid}
+                    title={grid ? "List view" : "Grid view"} on:click={toggleGrid}>
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    {#if grid}
+                        <path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13"/>
+                    {:else}
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                    {/if}
+                </svg>
+                <span>{grid ? "List" : "Grid"}</span>
+            </button>
 
-    <SwitchSetting title="Online only" bind:value={onlineOnly}/>
-    <Divider/>
-    <SwitchSetting title="Auto Config" bind:value={autoConfig} on:change={updateAutoConfigState}/>
-    {#if spooferConfigurable}
-        <WrappedSetting bind:value={spooferConfigurable} on:change={updateSpooferSettings} path="multiplayer.spoofer"/>
-    {/if}
-    {#if clientInfo && clientInfo.viaFabricPlus}
-        <SingleSelect title="Version" value={selectedProtocol.name} options={protocols.map(p => p.name)}
-                      on:change={changeProtocolVersion}/>
-        <ButtonSetting title="ViaFabricPlus" on:click={() => openScreen("viafabricplus_protocol_selection")}/>
-    {:else}
-        <ButtonSetting title="Install ViaFabricPlus" on:click={() => openLink("VIAFABRICPLUS")}/>
-    {/if}
+            <div class="server-switches">
+                <SwitchSetting title="Online only" bind:value={onlineOnly}/>
+                <SwitchSetting title="Auto Config" bind:value={autoConfig} on:change={updateAutoConfigState}/>
+            </div>
+        </div>
+        <div class="connection-tools">
+            {#if spooferConfigurable}
+                <WrappedSetting bind:value={spooferConfigurable} on:change={updateSpooferSettings} path="multiplayer.spoofer"/>
+            {/if}
+            {#if clientInfo && clientInfo.viaFabricPlus}
+                <SingleSelect outlined title="Version" value={selectedProtocol.name} options={protocols.map(p => p.name)}
+                              on:change={changeProtocolVersion}/>
+                <ButtonSetting title="VFP" on:click={() => openScreen("viafabricplus_protocol_selection")}/>
+            {:else}
+                <ButtonSetting title="Install VFP" on:click={() => openLink("VIAFABRICPLUS")}/>
+            {/if}
+        </div>
+    </div>
 </OptionBar>
 
-<MenuList sortable={renderedServers.length === servers.length && lanServers.length === 0} elementCount={servers.length}
+<MenuList {grid} sortable={renderedServers.length === servers.length && lanServers.length === 0} elementCount={servers.length}
           on:sort={handleServerSort}>
-    {#each renderedServers as server}
-        <MenuListItem imageText={server.ping > 0 ? `${server.ping}ms` : null}
+    {#each renderedServers as server (server.id)}
+        <MenuListItem {grid} imageText={server.ping > 0 ? `${server.ping}ms` : null}
                       imageTextBackgroundColor={getPingColor(server.ping)}
                       image={server.ping < 0 || !server.icon
                         ? `${REST_BASE}/api/v1/client/resource?id=minecraft:textures/misc/unknown_server.png`
@@ -221,14 +296,16 @@
                     <MenuListItemTag text="LAN"/>
                 {/if}
                 {#if server.ping > 0}
-                    <MenuListItemTag text="{server.players.online}/{server.players.max} Players"/>
+                    <PlayerCount {server}/>
                     <MenuListItemTag text={server.version}/>
                 {/if}
             </svelte:fragment>
 
             <svelte:fragment slot="active-visible">
                 {#if !server.lan}
-                    <MenuListItemButton title="Remove" icon="trash" on:click={() => removeServer(server.id)}/>
+                    {#if ready && !favorites.has(server.address)}
+                        <MenuListItemButton title="Remove" icon="trash" on:click={() => removeServer(server)}/>
+                    {/if}
                     <MenuListItemButton title="Edit" icon="pen-2" on:click={() => editServer(server)}/>
                 {/if}
             </svelte:fragment>
@@ -242,7 +319,7 @@
 
 <BottomButtonWrapper>
     <ButtonContainer>
-        <IconTextButton icon="icon-plus-circle.svg" title="Add" on:click={() => addServerModalVisible = true}/>
+        <IconTextButton icon="icon-plus-circle.svg" title="Add" variant="success" on:click={() => addServerModalVisible = true}/>
         <IconTextButton icon="icon-plane.svg" title="Direct" on:click={() => directConnectModalVisible = true}/>
         <IconTextButton icon="icon-refresh.svg" title="Refresh" on:click={refreshServers}/>
     </ButtonContainer>
@@ -251,3 +328,122 @@
         <IconTextButton icon="icon-back.svg" title="Back" on:click={() => openScreen("title")}/>
     </ButtonContainer>
 </BottomButtonWrapper>
+
+<style>
+    .server-tools, .filters, .connection-tools {
+        display: flex;
+        align-items: center;
+        gap: 12px 18px;
+    }
+
+    .server-tools {
+        width: 100%;
+        min-width: 0;
+        flex-wrap: wrap;
+    }
+
+    .filters {
+        flex: 1 1 460px;
+        min-width: 0;
+    }
+
+    .filters > :global(.search) {
+        height: 46px;
+        padding-block: 0;
+        font-size: 16px;
+    }
+
+    .connection-tools {
+        flex: 0 1 auto;
+        min-width: 0;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .connection-tools > :global(.wrapped-setting) {
+        min-width: 0;
+        width: 220px;
+    }
+
+    .connection-tools > :global(.wrapped-setting > .nested-settings) {
+        width: 340px;
+        left: 0;
+    }
+
+    .connection-tools > :global(.select) {
+        min-width: 0;
+        width: 190px;
+    }
+
+    .connection-tools > :global(.wrapped-setting.has-nested-settings > .header),
+    .connection-tools > :global(.select > .header) {
+        height: 46px;
+        padding: 0 12px;
+        column-gap: 8px;
+    }
+
+    .server-switches :global(.switch-setting .title),
+    .connection-tools :global(.configurable-title),
+    .connection-tools > :global(.select > .header > .title),
+    .connection-tools > :global(.select .option) {
+        font-size: 16px;
+    }
+
+    .connection-tools > :global(.select > .header > .title) {
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+        overflow: hidden;
+        max-height: 2.3em;
+    }
+
+    .connection-tools > :global(.select .option) {
+        padding: 9px 12px;
+    }
+
+    .connection-tools > :global(.button-setting) {
+        flex: 0 0 auto;
+        min-width: 54px;
+        height: 46px;
+        padding: 0 8px;
+        font-size: 16px;
+        white-space: nowrap;
+    }
+
+    .server-switches {
+        display: grid;
+        gap: 6px;
+        white-space: nowrap;
+    }
+
+    .view-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 0 16px;
+        font: 500 16px "Inter", sans-serif;
+        box-sizing: border-box;
+        flex: 0 0 100px;
+        height: 46px;
+        background: var(--menu-search-background-color);
+        color: var(--menu-text-color);
+        border: 0;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 160ms ease-in-out;
+    }
+
+    .view-toggle:hover, .view-toggle:focus-visible, .view-toggle[aria-pressed="true"] {
+        background: var(--accent-color);
+    }
+    @media (max-width: 1440px) {
+        .view-toggle {
+            flex-basis: 46px;
+            padding: 0;
+        }
+
+        .view-toggle span {
+            display: none;
+        }
+    }
+</style>

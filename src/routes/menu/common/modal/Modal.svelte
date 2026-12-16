@@ -1,4 +1,5 @@
 <script lang="ts">
+    import MenuBackground from "../MenuBackground.svelte";
     import {fade, fly} from "svelte/transition";
     import {createEventDispatcher} from "svelte";
     import {portal} from "../../../../integration/util";
@@ -20,6 +21,7 @@
 
 {#if visible}
     <div class="modal-wrapper" transition:fade|global={{duration: 140}} use:portal>
+        <MenuBackground/>
         <div class="modal" in:fly|global={{duration: 180, y: -20}} out:fade|global={{duration: 120}}>
             <button class="button-modal-close" on:click={handleClick}>
                 <img src="img/menu/icon-close.svg" alt="close">
@@ -42,8 +44,19 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background-color: var(--menu-modal-backdrop-color);
     z-index: 999;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-color: var(--menu-modal-backdrop-color);
+      z-index: -1;
+    }
+
+    :global(.backdrop) {
+      z-index: -2;
+    }
   }
 
   .modal {
@@ -57,7 +70,7 @@
     display: flex;
     flex-direction: column;
     border-radius: 5px;
-    box-shadow: 0 0 10px var(--menu-modal-shadow-color);
+    box-shadow: 0 0 0 1px var(--menu-modal-border-color), 0 0 10px var(--menu-modal-shadow-color);
   }
 
   .title {

@@ -25,6 +25,7 @@
     export let width: number | undefined = undefined;
     export let height: number | undefined = undefined;
     export let zIndex = 0;
+    export let snapCenterX: number | undefined = undefined;
 
     let scaleFactor = 2;
     let element: HTMLElement | undefined;
@@ -50,7 +51,13 @@
 
     const editorElements = getContext<Map<string, HTMLElement>>(HUD_EDITOR_ELEMENTS_CONTEXT);
 
-    $: styleString = generateStyleString(alignment);
+    // The 10px editor grid cannot land on the offhand center at -245px.
+    // Snap the rendered position without rewriting the saved coordinates.
+    $: snapToSlot = snapCenterX !== undefined &&
+        alignment.horizontalAlignment === HorizontalAlignment.CENTER_TRANSLATED &&
+        Math.abs(alignment.horizontalOffset - snapCenterX) <= HUD_EDITOR_GRID_SIZE / 2;
+    $: styleString = generateStyleString(snapToSlot
+        ? {...alignment, horizontalOffset: snapCenterX!} : alignment);
     $: displayedZIndex = zIndex;
     $: sizeStyleString = (width !== undefined && height !== undefined)
         ? `width: ${width}px; height: ${height}px;`
@@ -516,6 +523,7 @@
     <!-- svelte-ignore a11y-no-static-element-interactions -->
     <div
             class="contained-element"
+            class:fit-slot={componentName === "ArmorItems"}
             style={sizeStyleString}
             class:editor-mode={inEditor}
             class:magnetically-referenced={inEditor && magneticallyReferenced}
@@ -542,6 +550,11 @@
     .contained-element {
         min-width: 50px;
         min-height: 50px;
+    }
+
+    .fit-slot {
+        min-width: 0;
+        min-height: 0;
     }
 
     .editor-mode {

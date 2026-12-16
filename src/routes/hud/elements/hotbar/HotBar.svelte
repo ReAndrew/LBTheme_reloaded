@@ -37,7 +37,7 @@
                     clearTimeout(showItemStackNameTimeout);
                 }
                 showItemStackName = true;
-                showItemStackNameTimeout = setTimeout(() => {
+                showItemStackNameTimeout = window.setTimeout(() => {
                     showItemStackName = false;
                 }, 2000);
             }
@@ -53,7 +53,7 @@
         if (overlayMessageTimeout !== null) {
             clearTimeout(overlayMessageTimeout);
         }
-        overlayMessageTimeout = setTimeout(() => {
+        overlayMessageTimeout = window.setTimeout(() => {
             overlayMessage = null;
         }, 3000)
     });
@@ -166,6 +166,7 @@
 {/if}
 
 <style lang="scss">
+  @use "../equipment-slot" as *;
 
   .pair {
     display: grid;
@@ -207,10 +208,7 @@
   }
 
   .offhand-slot {
-    height: 45px;
-    width: 45px;
-    border-radius: 5px;
-    background-color: var(--hotbar-slot-background-color);
+    @include equipment-slot;
     position: absolute;
     bottom: 0;
     left: -65px;

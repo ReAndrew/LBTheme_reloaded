@@ -4,6 +4,7 @@
     import "./menulist.scss";
     import {createEventDispatcher} from "svelte";
 
+    export let grid = false;
     export let sortable = false;
     export let elementCount = -1;
 
@@ -41,7 +42,7 @@
     }
 </script>
 
-<div class="menu-list" in:fly|global={{duration: 180, x: 40}}>
+<div class="menu-list" class:grid in:fly|global={{duration: 180, x: 40}}>
     {#key remountKey}
         {#if sortable && elementCount > -1}
             <SortableList class="menu-list-items" onSort={handleChange} forceFallback={true} animation={150}>
@@ -63,5 +64,12 @@
     border-radius: 5px;
     margin-bottom: 25px;
     position: relative;
+  }
+
+  .grid :global(.menu-list-items) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 480px), 1fr));
+    gap: 15px;
+    align-content: start;
   }
 </style>

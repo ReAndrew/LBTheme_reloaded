@@ -1,4 +1,5 @@
 <script lang="ts">
+    import MenuBackground from "../common/MenuBackground.svelte";
     import Account from "../common/header/account/Account.svelte";
     import SwitchSetting from "../common/setting/SwitchSetting.svelte";
     import ButtonSetting from "../common/setting/ButtonSetting.svelte";
@@ -17,6 +18,8 @@
         auto.reconnecting ? "Reconnecting..." : auto.enabled ? `Reconnecting in ${auto.secondsLeft}s` : "Reconnect"
     );
 </script>
+
+<MenuBackground overlay/>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="account" onmouseenter={() => accountHovered = true} onmouseleave={() => accountHovered = false}>

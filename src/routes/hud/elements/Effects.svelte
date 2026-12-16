@@ -4,6 +4,10 @@
     import type {StatusEffect} from "../../../integration/types";
     import {effectTextureUrl} from "../../../integration/rest";
 
+    import {formatEffectName} from "./effectName";
+
+    export let showIcons = true;
+
     let effects: StatusEffect[] = [];
 
     listen("clientPlayerData", (event: ClientPlayerDataEvent) => {
@@ -35,9 +39,15 @@
     <div class="effects">
         {#each effects as e}
             <div class="effect">
-                <img class="effect-icon" src={effectTextureUrl(e.effect)} alt={e.localizedName}/>
-                <span class="name">{e.localizedName}  <span
-                        class="amplifier">{formatAmplifier(e.amplifier)}</span></span>
+                {#if showIcons}
+                    <img class="effect-icon" src={effectTextureUrl(e.effect)} alt=""/>
+                {/if}
+                <span class="name">
+                    {#each formatEffectName(e.localizedName, e.effect) as part}<span
+                        style:color={part.color} class:bold={part.bold} class:italic={part.italic}
+                        class:underline={part.underline} class:strike={part.strike}>{part.text}</span>{/each}
+                    <span class="amplifier">{formatAmplifier(e.amplifier)}</span>
+                </span>
                 <span class="duration">{formatTime(e.duration)}</span>
             </div>
         {/each}
@@ -72,6 +82,12 @@
 
     .name {
       color: var(--effects-name-color);
+
+      .bold { font-weight: 700; }
+      .italic { font-style: italic; }
+      .underline { text-decoration: underline; }
+      .strike { text-decoration: line-through; }
+      .underline.strike { text-decoration: underline line-through; }
     }
 
     .amplifier {

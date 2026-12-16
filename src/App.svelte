@@ -1,7 +1,7 @@
 <script lang="ts">
     import Router, {location} from "svelte-spa-router";
     import Hud from "./routes/hud/Hud.svelte";
-    import {confirmVirtualScreen, getMetadata, getTheme, getVirtualScreen} from "./integration/rest";
+    import {confirmVirtualScreen, getClientTheme, getVirtualScreen} from "./integration/rest";
     import {cleanupListeners, listenAlways} from "./integration/ws";
     import {onMount} from "svelte";
     import {insertPersistentData} from "./integration/persistent_storage";
@@ -20,6 +20,7 @@
     import TabbedClickGui from "./routes/clickgui/TabbedClickGui.svelte";
     import {intToRgba, rgbaToHex} from "./integration/util";
     import type {ThemeColorChangeEvent} from "./integration/events";
+    import {updateMenuMotion} from "./routes/menu/common/background";
     import Menu from "./routes/menu/common/Menu.svelte";
     import MenuContent from "./routes/menu/common/MenuContent.svelte";
     import {push} from "./integration/router";
@@ -81,22 +82,41 @@
     }
 
     onMount(async () => {
-        let metadata = await getMetadata();
-        let defaultSurfaceColor = metadata.colors.Tint;
-
-        let theme = await getTheme(metadata.id);
-
-        applyAccentColor(theme.colors.accent);
-        applyTintColor(defaultSurfaceColor, theme.colors.tint);
+        const {metadata, id, colors, settings} = await getClientTheme();
+        for (const name of ["Add", "Exit"] as const) {
+            const color = colors?.[name === "Add" ? "add" : "exit"];
+            setThemeColor(name.toLowerCase() + "-color", typeof color === "number" ? themeColorToHex(color) : metadata.colors[name]);
+        }
+        if (id === metadata.id) {
+            updateMenuMotion("MenuAnimations", settings?.menuAnimations);
+            updateMenuMotion("MenuAnimationSpeed", settings?.menuAnimationSpeed);
+            updateMenuMotion("MenuShift", settings?.menuShift);
+            listenAlways("valueChanged", ({value}) => updateMenuMotion(value.name, value.value));
+        }
+        const defaultSurfaceColor = metadata.colors.Tint;
+        if (typeof colors?.accent === "number") {
+            applyAccentColor(colors.accent);
+        } else {
+            setThemeColor("accent-color", metadata.colors.Accent);
+        }
+        if (typeof colors?.tint === "number") {
+            applyTintColor(defaultSurfaceColor, colors.tint);
+        } else {
+            setThemeColor("surface-color", defaultSurfaceColor);
+        }
 
         await insertPersistentData();
 
         listenAlways("themeColorChange", async (event: ThemeColorChangeEvent) => {
-            if (event.themeId !== metadata?.id) {
+            if (event.themeId !== id) {
                 return;
             }
 
             switch (event.name) {
+                case "Add":
+                case "Exit":
+                    setThemeColor(event.name.toLowerCase() + "-color", themeColorToHex(event.value));
+                    break;
                 case "Accent":
                     applyAccentColor(event.value);
                     break;

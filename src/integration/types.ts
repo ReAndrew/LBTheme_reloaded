@@ -6,6 +6,8 @@ export interface Metadata {
     colors: {
         Accent: string;
         Tint: string;
+        Add: string;
+        Exit: string;
     }
     screens: string[];
     overlays: string[];
@@ -324,6 +326,7 @@ export interface Server {
     name: string;
     online: boolean;
     playerCountLabel: string;
+    playerList?: (TextComponent | string)[];
     protocolVersion: number;
     version: string;
     ping: number;
@@ -418,6 +421,8 @@ export interface Theme {
     colors: {
         accent: number;
         tint: number;
+        add?: number;
+        exit?: number;
     };
     settings: { [name: string]: any };
 }

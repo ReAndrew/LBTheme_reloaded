@@ -173,6 +173,7 @@
   --menu-button-secondary-hover-background-color: var(--menu-base-color);
   --menu-modal-backdrop-color: color-mix(in srgb, black 60%, transparent);
   --menu-modal-background-color: var(--menu-base-80-color);
+  --menu-modal-border-color: color-mix(in srgb, var(--accent-color) 55%, transparent);
   --menu-modal-shadow-color: var(--menu-base-50-color);
   --menu-modal-title-accent-color: var(--accent-color);
   --menu-modal-close-border-color: var(--menu-text-color);
@@ -183,7 +184,7 @@
   --menu-modal-sub-tab-active-border-color: var(--accent-color);
   --menu-select-header-background-color: var(--accent-color);
   --menu-select-options-background-color: var(--menu-base-90-color);
-  --menu-wrapped-setting-header-background-color: var(--menu-base-36-color);
+  --menu-wrapped-setting-header-background-color: var(--menu-select-header-background-color);
   --menu-wrapped-setting-content-background-color: var(--menu-base-90-color);
   --menu-header-notification-background-color: var(--menu-base-68-color);
   --menu-header-notification-icon-background-color: var(--accent-color);

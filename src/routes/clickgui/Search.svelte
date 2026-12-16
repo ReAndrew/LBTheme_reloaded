@@ -5,6 +5,8 @@
     import type {ClickGuiValueChangeEvent, KeyboardKeyEvent, ModuleToggleEvent} from "../../integration/events";
     import {highlightModuleName} from "./clickgui_store";
     import {onMount} from "svelte";
+    import {slide} from "svelte/transition";
+    import {cubicOut} from "svelte/easing";
     import {convertToSpacedString, spaceSeperatedNames} from "../../theme/theme_config";
     import {isClickGuiScreen} from "../../util/utils";
     import {escapeLayer} from "../../integration/escape";
@@ -14,11 +16,12 @@
     let resultElements: HTMLElement[] = [];
     let searchContainerElement: HTMLElement;
     let autoFocus: boolean = true
-    let searchInputElement: HTMLElement;
-    let query: string;
+    let searchInputElement: HTMLInputElement;
+    let query = "";
     let filteredModules: Module[] = [];
     let selectedIndex = 0;
     let hasFocus = false;
+    let hovered = false;
 
     type SearchableModule = {
         raw: Module;
@@ -40,8 +43,14 @@
         $highlightModuleName = null;
     }
 
-    const layer = escapeLayer(reset);
-    $: layer.setOpen(!!query);
+    function closeSearch() {
+        hovered = false;
+        searchInputElement.blur();
+        reset();
+    }
+
+    const layer = escapeLayer(closeSearch);
+    $: layer.setOpen(hasFocus || !!query);
 
     function filterModules(resetIndex: boolean) {
         if (!query) {
@@ -100,7 +109,7 @@
     }
 
     function handleBrowserKeyDown(e: KeyboardEvent) {
-        if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Tab") {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp" || (e.key === "Tab" && filteredModules.length > 0)) {
             e.preventDefault();
         }
     }
@@ -110,22 +119,14 @@
     }
 
     function handleWindowClick(e: MouseEvent) {
-        if (!searchContainerElement.contains(e.target as Node) && !hasFocus) {
-            reset();
+        if (!searchContainerElement.contains(e.target as Node)) {
+            closeSearch();
         }
     }
 
-    function handleMouseOut() {
-        hasFocus = false;
-        reset();
-    }
-
-    function handleWindowKeyDown() {
-        if (document.activeElement !== document.body) {
-            return;
-        }
-
-        if (autoFocus) {
+    function handleWindowKeyDown(e: KeyboardEvent) {
+        if (autoFocus && document.activeElement === document.body && e.key.length === 1
+            && !e.ctrlKey && !e.metaKey && !e.altKey && !e.defaultPrevented) {
             searchInputElement.focus();
         }
     }
@@ -137,10 +138,6 @@
     onMount(async () => {
         const clickGuiSettings = await getModuleSettings("ClickGUI");
         applyValues(clickGuiSettings);
-
-        if (autoFocus) {
-            searchInputElement.focus();
-        }
     });
 
     listen("moduleToggle", (e: ModuleToggleEvent) => {
@@ -163,28 +160,33 @@
 
 <svelte:window on:click={handleWindowClick} on:keydown={handleWindowKeyDown} on:contextmenu={handleWindowClick}/>
 
-<!-- svelte-ignore a11y-no-static-element-interactions -->
 <div
         class="search"
         class:has-results={query}
-        class:has-focus={hasFocus}
+        class:hovered
         bind:this={searchContainerElement}
-        on:mouseenter={() => hasFocus = true}
-        on:mouseleave={handleMouseOut}
 >
     <input
             type="text"
             class="search-input"
             placeholder="Search"
             spellcheck="false"
-            bind:value={query}
+            aria-label="Search modules"
+            value={query}
+            on:mouseenter={() => hovered = true}
+            on:mouseleave={() => hovered = false}
+            on:focus={() => hasFocus = true}
+            on:blur={() => hasFocus = false}
             bind:this={searchInputElement}
-            on:input={() => filterModules(true)}
+            on:input={(event) => {
+                query = event.currentTarget.value;
+                filterModules(true);
+            }}
             on:keydown={handleBrowserKeyDown}
     />
 
     {#if query}
-        <div class="results">
+        <div class="results" transition:slide={{duration: 140, easing: cubicOut}}>
             {#if filteredModules.length > 0}
                 {#each filteredModules as {name, enabled, aliases}, index (name)}
                     <!-- svelte-ignore a11y-click-events-have-key-events -->
@@ -222,10 +224,14 @@
     top: 70px;
     transform: translateX(-50%);
     background-color: var(--clickgui-search-background-color);
-    width: 600px;
+    width: 50px;
     border-radius: 30px;
     overflow: hidden;
-    transition: ease border-radius 0.2s;
+    transition: width 180ms cubic-bezier(.25, .1, .25, 1), border-radius 150ms ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
     box-shadow: 0 0 10px var(--clickgui-search-shadow-color);
 
     &.has-results {
@@ -233,8 +239,15 @@
     }
 
     &:focus-within,
-    &.has-focus {
+    &.hovered,
+    &.has-results {
+      width: min(600px, 92%);
       z-index: 9999999999;
+
+      .search-input::placeholder {
+        opacity: 1;
+        transition-delay: 40ms;
+      }
     }
   }
 
@@ -295,8 +308,21 @@
   }
 
   .search-input {
-    padding: 15px 25px;
-    background-color: transparent;
+    height: 50px;
+    padding: 0 0 0 50px;
+    background: transparent url("/img/menu/icon-search.svg") 15px center / 20px no-repeat;
+    cursor: pointer;
+
+    &::placeholder {
+      opacity: 0;
+      color: var(--clickgui-text-dimmed-color);
+      transition: opacity 90ms ease-out;
+    }
+
+    &:focus {
+      cursor: text;
+      padding-right: 20px;
+    }
     border: none;
     font-family: "Inter", sans-serif;
     font-size: 16px;

@@ -2,6 +2,7 @@ import {getHashParams} from './util';
 
 const hashParams = getHashParams();
 const portParam = hashParams.get('port');
+export const isExternalTheme = Boolean(portParam);
 export const isStatic = hashParams.has('static');
 
 export const REST_BASE = portParam

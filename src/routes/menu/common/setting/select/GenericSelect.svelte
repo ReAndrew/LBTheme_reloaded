@@ -1,12 +1,24 @@
 <script lang="ts">
+    import {cubicOut} from "svelte/easing";
     import {fade} from "svelte/transition";
     import {escapeLayer} from "../../../../../integration/escape";
 
     export let closeOnInternalClick: boolean;
+    export let outlined = false;
 
     let expanded = false;
     let selectElement: HTMLElement;
     let headerElement: HTMLElement;
+
+    function revealOptions(node: HTMLElement) {
+        if (!outlined) return fade(node, {duration: 140});
+        return {
+            duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 200,
+            easing: cubicOut,
+            css: (_t: number, u: number) =>
+                `transform: translateY(-${u * 100}%); clip-path: inset(${u * 100}% 0 0);`
+        };
+    }
 
     function handleWindowClick(e: MouseEvent) {
         if (!selectElement.contains(e.target as Node)) {
@@ -34,7 +46,7 @@
 
 <!-- svelte-ignore a11y-click-events-have-key-events -->
 <!-- svelte-ignore a11y-no-static-element-interactions -->
-<div class="select" class:expanded bind:this={selectElement} on:click={handleSelectClick}>
+<div class="select" class:outlined class:expanded bind:this={selectElement} on:click={handleSelectClick}>
     <div class="header" bind:this={headerElement}>
         <span class="title">
             <slot name="title"/>
@@ -42,7 +54,7 @@
         <img src="img/menu/icon-select-arrow.svg" alt="expand">
     </div>
     {#if expanded}
-        <div class="options" transition:fade|global={{ duration: 140 }}>
+        <div class="options" transition:revealOptions|global>
             <slot name="options"></slot>
         </div>
     {/if}
@@ -60,6 +72,12 @@
         border-radius: 5px 5px 0 0;
       }
     }
+  }
+
+  .outlined .options {
+    box-sizing: border-box;
+    border: 2px solid var(--accent-color);
+    border-top: 0;
   }
 
   .header {

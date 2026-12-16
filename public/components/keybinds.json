@@ -8,5 +8,18 @@
     "horizontalOffset": 10,
     "verticalAlignment": "Top",
     "verticalOffset": 90
-  }
+  },
+  "values": [
+    {
+      "type": "CHOOSE",
+      "name": "Columns",
+      "value": "Two",
+      "choices": ["One", "Two"]
+    },
+    {
+      "type": "TEXT",
+      "name": "HiddenModules",
+      "value": ""
+    }
+  ]
 }

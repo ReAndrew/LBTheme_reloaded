@@ -4,6 +4,7 @@
 
     export let title: string;
     export let icon: string;
+    export let hoverColor: string | undefined = undefined;
 
     const dispatch = createEventDispatcher();
 </script>
@@ -14,13 +15,32 @@
     <ToolTip text={title}/>
 
     <div class="icon">
-        <img src="img/menu/icon-{icon}.svg" alt={icon}>
+        {#if hoverColor}
+            <span class="brand" style:--brand={hoverColor}
+                  style:mask-image={'url("img/menu/icon-' + icon + '.svg")'} role="img" aria-label={title}></span>
+        {:else}
+            <img src="img/menu/icon-{icon}.svg" alt={icon}>
+        {/if}
     </div>
 </div>
 
 <style lang="scss">
   .icon-button {
     position: relative;
+  }
+
+  .brand {
+    width: 42px;
+    height: 40px;
+    background-color: white;
+    mask-position: center;
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    transition: background-color 160ms ease-in-out;
+  }
+
+  .icon-button:hover .brand {
+    background-color: var(--brand);
   }
 
   .icon {

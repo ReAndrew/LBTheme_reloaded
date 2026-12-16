@@ -4,6 +4,9 @@
     import type {Alignment, ConfigurableSetting} from "../../../../integration/types";
     import TogglableSetting from "../../setting/TogglableSetting.svelte";
 
+    import Dropdown from "../../setting/common/Dropdown.svelte";
+    import {fallbackAlignment, saveAlignment} from "../../../hud/elements/captionAlignment";
+
     export let name: string;
     export let id: string;
     export let alignment: Alignment;
@@ -11,6 +14,9 @@
 
     let element: HTMLElement | undefined;
     let configurable: ConfigurableSetting | undefined;
+
+    $: useLocalAlignment = name === "ClosedCaptions" &&
+        !configurable?.value.some(setting => setting.name === "TextAlignment");
 
     let bottom = false;
     let marginLeft = 0;
@@ -89,7 +95,8 @@
 >
     <div class="settings" style="transform: translateX({marginLeft}px)">
         {#if configurable !== undefined}
-            <TogglableSetting path="hud.components.{name}.{id}" bind:setting={configurable} on:change={handleSettingChange}>
+            <TogglableSetting path="hud.components.{name}.{id}" bind:setting={configurable}
+                              hasExtraSettings={useLocalAlignment} on:change={handleSettingChange}>
                 <div class="remove-component" slot="control" let:disable let:label>
                     <button
                             title="Remove component"
@@ -99,6 +106,12 @@
                     </button>
                     <span>{label}</span>
                 </div>
+                <svelte:fragment slot="extra-settings">
+                    {#if useLocalAlignment}
+                        <Dropdown name="TextAlignment" options={["Left", "Center", "Right"]}
+                                  bind:value={$fallbackAlignment} on:change={() => saveAlignment($fallbackAlignment)}/>
+                    {/if}
+                </svelte:fragment>
             </TogglableSetting>
         {/if}
     </div>

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080">
+<style>
+  .float { animation: float 9s ease-in-out infinite alternate }
+  @keyframes float { from {transform:translateY(0)} to {transform:translateY(-4px)} }
+  @media (prefers-reduced-motion: reduce) { .float { animation: none } }
+</style>
+<defs>
+  <clipPath id="west-disc"><circle cx="404" cy="804.5" r="65.3"/></clipPath>
+  <clipPath id="west-light"><path d="M446 733 Q433 828 399 875 H478 V733Z"/></clipPath>
+</defs>
+<g id="west-planet" class="float">
+  <g clip-path="url(#west-disc)">
+    <rect x="336" y="737" width="137" height="135" fill="#4f306a"/>
+    <path fill="#694e8b" d="M354 792 Q382 762 422 724 L440 723 359 795 Q354 798 354 792Z M338 831 Q383 796 439 761 Q388 814 359 856Z M371 864 Q381 841 465 765 L474 816 381 871Z"/>
+    <path fill="#533289" d="M437 747 Q433 786 427 804 L433 801 446 749Z"/>
+    <g clip-path="url(#west-light)">
+      <rect x="395" y="737" width="80" height="136" fill="#6d4c9e"/>
+      <path fill="#907bbc" d="M385 837 466 769 475 816 389 864Z"/>
+    </g>
+    <circle cx="433.8" cy="792.7" r="1.6" fill="#533389"/>
+    <circle cx="437.7" cy="801.7" r="1.1" fill="#6d4c9e"/>
+    <circle cx="423.0" cy="802.9" r="1.6" fill="#4f306a"/>
+    <circle cx="420.9" cy="804.8" r="1.6" fill="#4f306a"/>
+    <circle cx="430.7" cy="805.2" r="1.6" fill="#6e52ad"/>
+    <circle cx="418.9" cy="806.8" r="1.6" fill="#4f306a"/>
+    <circle cx="432.3" cy="809.5" r="1.3" fill="#6a499c"/>
+    <circle cx="423.2" cy="813.5" r="1.6" fill="#4f306a"/>
+    <circle cx="413.5" cy="814.1" r="1.6" fill="#4f306a"/>
+    <circle cx="426.2" cy="814.8" r="1.6" fill="#533289"/>
+    <circle cx="411.4" cy="815.7" r="1.6" fill="#4f306a"/>
+    <circle cx="425.6" cy="816.5" r="1.6" fill="#58388f"/>
+    <circle cx="428.1" cy="819.0" r="1.6" fill="#6e52ad"/>
+    <circle cx="406.0" cy="820.0" r="1.6" fill="#4f306a"/>
+    <circle cx="412.4" cy="821.2" r="1.4" fill="#4f306a"/>
+    <circle cx="420.1" cy="821.5" r="1.6" fill="#4f306a"/>
+    <circle cx="409.5" cy="822.7" r="1.6" fill="#4f306a"/>
+    <circle cx="423.6" cy="824.1" r="1.3" fill="#56358b"/>
+    <circle cx="402.0" cy="828.0" r="1.2" fill="#4f306a"/>
+    <circle cx="411.7" cy="829.8" r="1.2" fill="#4f306a"/>
+    <circle cx="426.0" cy="830.0" r="1.6" fill="#6e52ad"/>
+    <circle cx="422.1" cy="830.1" r="1.6" fill="#6e52ad"/>
+    <circle cx="445.9" cy="833.3" r="1.6" fill="#6d4c9e"/>
+    <circle cx="440.9" cy="836.2" r="1.6" fill="#6d4c9e"/>
+    <circle cx="412.7" cy="836.4" r="1.2" fill="#4f306a"/>
+    <circle cx="438.8" cy="837.3" r="1.6" fill="#6d4c9e"/>
+    <circle cx="434.9" cy="839.4" r="1.6" fill="#6d4c9e"/>
+    <circle cx="422.7" cy="841.2" r="1.3" fill="#7459af"/>
+    <circle cx="431.9" cy="841.3" r="1.6" fill="#6d4c9e"/>
+    <circle cx="429.9" cy="842.3" r="1.6" fill="#6d4d9e"/>
+    <circle cx="416.9" cy="844.3" r="1.6" fill="#6e52ad"/>
+    <circle cx="422.4" cy="845.9" r="1.2" fill="#55358b"/>
+    <circle cx="417.2" cy="851.5" r="1.2" fill="#55358a"/>
+    <circle cx="421.6" cy="853.4" r="1.6" fill="#614095"/>
+    <circle cx="415.2" cy="855.2" r="1.5" fill="#5d3c91"/>
+    <circle cx="405.8" cy="856.5" r="1.2" fill="#4f306a"/>
+    <circle cx="410.1" cy="857.5" r="1.6" fill="#5f3f93"/>
+    <circle cx="418.8" cy="857.7" r="1.1" fill="#59398e"/>
+    <circle cx="400.5" cy="860.1" r="1.6" fill="#4f306a"/>
+    <circle cx="398.9" cy="861.3" r="1.6" fill="#4f306a"/>
+    <circle cx="409.5" cy="860.2" r="1.6" fill="#54338a"/>
+    <circle cx="395.9" cy="863.2" r="1.6" fill="#4f306a"/>
+    <circle cx="413.0" cy="862.7" r="1.1" fill="#55338a"/>
+    <circle cx="391.8" cy="864.6" r="1.5" fill="#50326c"/>
+    <circle cx="407.1" cy="864.5" r="1.6" fill="#5e3e91"/>
+    <circle cx="408.1" cy="868.0" r="1.6" fill="#56368b"/>
+    <circle cx="410.2" cy="868.0" r="1.6" fill="#543389"/>
+  </g>
+</g>
+</svg>

@@ -708,17 +708,59 @@ export async function setHudEditorSelected(selected: boolean): Promise<void> {
     });
 }
 
-/**
- * @param id Use the ID from [getMetadata].
- */
-export async function getTheme(id: string): Promise<Theme> {
-    const response = await fetch(`${API_BASE}/client/theme/${id}`);
-    return await response.json();
+async function loadClientTheme() {
+    const metadata = await getMetadata();
+    const request = (id: string) => fetch(`${API_BASE}/client/theme/${encodeURIComponent(id)}`);
+    try {
+        let id = metadata.id;
+        let response = await request(id);
+        // Remote previews can use the bundled theme's registration for colors and HUD.
+        if (response.status === 404 && id === "lb_reloaded") {
+            id = "liquidbounce";
+            response = await request(id);
+        }
+        if (!response.ok) {
+            throw new Error(`Failed to load theme ${id} (HTTP ${response.status})`);
+        }
+        const theme: Theme = await response.json();
+        return {metadata, id, colors: theme?.colors, settings: theme?.settings};
+    } catch (error) {
+        console.warn("[Theme] Using metadata colors", error);
+        return {metadata, id: metadata.id, colors: undefined, settings: undefined};
+    }
 }
 
-/**
- * @param id Use the ID from [getMetadata].
- */
+// Share the same registration across the app, HUD and editor, even on direct navigation.
+let clientTheme: ReturnType<typeof loadClientTheme> | undefined;
+export function getClientTheme() {
+    return clientTheme ??= loadClientTheme();
+}
+
+// URL previews are temporary themes. Their native hotbar tweaks originate
+// from the same JSON file even when the client cannot report their settings.
+export async function getPreviewHotbar(themeId: string): Promise<HudComponent | null> {
+    try {
+        const response = await fetch(`${API_BASE}/client/theme`, {cache: "no-store"});
+        if (response.ok) {
+            const active: Theme = await response.json();
+            const settings = active?.settings?.components?.hotbar;
+            if (active?.id === themeId && typeof settings?.enabled === "boolean") {
+                if (!settings.enabled) return null;
+                if (settings.alignment) {
+                    return {name: "Hotbar", id: "preview-hotbar", description: "", settings};
+                }
+            }
+        }
+    } catch (error) {
+        console.warn("[HUD] Cannot read active theme, using preview defaults", error);
+    }
+
+    const response = await fetch("components/hotbar.json", {cache: "no-store"});
+    if (!response.ok) throw new Error(`Failed to load preview hotbar (HTTP ${response.status})`);
+    const {name, description, enabled, alignment} = await response.json();
+    return enabled && alignment ? {name, description, id: "preview-hotbar", settings: {enabled, alignment}} : null;
+}
+
 export async function getComponents(id: string): Promise<HudComponent[]> {
     const response = await fetch(`${API_BASE}/client/components/${id}`);
     return await response.json();

@@ -1,131 +1,31 @@
-# LiquidBounce Default Theme
+# LiquidBounce ReLoaded
 
-This repository contains the source code for the LiquidBounce Default Theme, built using [Svelte](https://svelte.dev/). 
-It is intended for development, customization, and distribution through the LiquidBounce theme system and marketplace.
+A custom [LiquidBounce](https://liquidbounce.net/) theme built with Svelte and Vite. Based on the [official default theme](https://github.com/CCBlueX/LiquidBounce-Theme) by CCBlueX. Theme customizations by the_amicus.
 
----
+## Install
 
-## Getting Started with a Custom Theme
+1. Download `lb_reloaded.zip` from [GitHub Releases](https://github.com/ReAndrew/LBTheme_reloaded/releases).
+2. Run `.client theme browse` in LiquidBounce.
+3. Extract the archive into the themes directory and rename the extracted `dist` folder to `lb_reloaded`. Check that `lb_reloaded/metadata.json` exists.
+4. Run `.client theme reload` and then `.client theme set lb_reloaded`.
 
-If you want to create your own LiquidBounce theme, the recommended starting point is to **fork the official default theme repository**:
+For updates, replace the contents of the theme folder with the new build and run `.client theme reload`.
 
-https://github.com/CCBlueX/LiquidBounce-Theme
+## Features
 
-Forking this repository gives you a fully working baseline with proper project structure, build configuration, and marketplace integration already set up. From there, you can modify the UI, styles, and components to create your own custom theme while staying compatible with LiquidBounce’s theming system.
-
----
+- Switch between server list and grid views. Use the star in Edit to pin a saved server and protect it from removal. Hover over the player count to see names shared by the server.
+- Configure menu animation speed and background movement.
+- Open the HUD editor to select one or two columns in KeyBinds and choose which bound modules to show. Hiding an entry keeps its key binding active.
+- Toggle effect icons, align closed captions and arrange armor slots vertically or horizontally. The custom hotbar is enabled by default.
 
 ## Development
 
-### Prerequisites
+Use Node.js 22 and npm. Install dependencies with `npm ci`, start LiquidBounce and run `npm run dev`. In the client run `.client theme set http://localhost:5173/` using the URL printed by Vite. Use `.client integration menu` to inspect a screen in a browser.
 
-Ensure the following software is installed before proceeding:
+Run `npm run check` and `npm run build` before publishing. For accurate HUD settings, install the generated `dist` directory as a local theme. A temporary URL preview may use the bundled theme's component catalog.
 
-- Node.js (latest LTS or stable release recommended)
+## Publishing
 
-### Setup
+Pushes to `main` build the theme, archive `dist/` and create a GitHub prerelease. The workflow also supports manual runs on `main`.
 
-1. **Install dependencies**
-
-    ```bash
-    npm install
-    ```
-
-2. **Launch LiquidBounce**
-
-    Start the LiquidBounce client before running the development server.
-
-3. **Start the development server**
-
-    ```bash
-    npm run dev
-    ```
-
-4. **Set the theme in the client**
-
-    Use the live development URL provided by the dev server (for example, http://localhost:5173/):
-
-    ```
-    .client theme set <live-url>
-    ```
-
-
-5. **Open the theme in a browser**
-
-    Run the following command in the client and select the UI you want to open in your system browser:
-
-    ```
-    .client integration menu
-    ```
-
-### Building for Production
-
-Follow these steps to create a production-ready build of the theme.
-
-1. **Build the theme**
-
-    ```bash
-    npm run build
-    ```
-
-2. **Locate the build output**
-
-    - The production build is generated in the `dist` directory
-
-    - This directory contains the optimized and minified theme files
-
-3. **Deploy to the themes directory**
-
-    - Copy the entire dist directory into your LiquidBounce themes directory
-
-    - You can open the themes directory by running:
-   
-    ```
-    .client theme browse
-    ```
-
-    - Rename the dist folder to your desired theme name
-
-4. **Apply the theme**
-
-    ```
-    .client theme set <your-theme-name>
-    ```
-
-## Marketplace Publishing
-
-To publish the theme to the LiquidBounce Marketplace, complete the following steps.
-
-1. **Generate an API token**
-
-    - Visit: https://liquidbounce.net/account
-
-    - Generate an API token from your account settings
-
-2. **Obtain the marketplace item ID**
-
-    - Navigate to: https://liquidbounce.net/marketplace
-
-    - Open your marketplace item page
-
-    - Copy the value from the Item ID field displayed on the right side
-
-3. **Configure the repository**
-
-    - Add `API_TOKEN` as a repository secret under Settings → Secrets and variables → Actions
-
-    - Update the following values in `.github/workflows/build.yml`:
-
-      - `MARKETPLACE_ITEM_ID`
-
-      - `ZIP_NAME`
-
-4. **Enable publishing**
-
-    - Uncomment the GitHub release and marketplace upload steps in:
-   
-    ```
-    .github/workflows/build.yml
-    ```
-
-Once configured, the workflow will automatically build and publish the theme when triggered.
+For [LiquidBounce Marketplace](https://liquidbounce.net/marketplace) publishing, create a token in [account settings](https://liquidbounce.net/account) and store it as the GitHub Actions repository secret `API_TOKEN`. Set the Actions repository variable `MARKETPLACE_ITEM_ID` to the numeric Item ID from your theme's listing. The workflow uploads the same archive to the alpha channel when the ID is configured. Leave it unset for GitHub-only builds.

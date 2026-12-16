@@ -1,0 +1,6 @@
+@mixin equipment-slot {
+  width: 45px;
+  height: 45px;
+  border-radius: 5px;
+  background-color: var(--hotbar-slot-background-color);
+}

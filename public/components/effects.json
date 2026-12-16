@@ -9,5 +9,12 @@
     "verticalAlignment": "Bottom",
     "verticalOffset": 15
   },
+  "values": [
+    {
+      "type": "BOOLEAN",
+      "name": "ShowIcons",
+      "value": true
+    }
+  ],
   "tweaks": ["DISABLE_STATUS_EFFECT_OVERLAY"]
 }

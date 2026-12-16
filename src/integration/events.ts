@@ -83,7 +83,7 @@ export interface EventMap {
 
 export interface ThemeColorChangeEvent {
     themeId: string;
-    name: "Accent" | "Tint";
+    name: "Accent" | "Tint" | "Add" | "Exit";
     value: number;
 }
 

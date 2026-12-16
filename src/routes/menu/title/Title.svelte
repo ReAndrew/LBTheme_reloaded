@@ -2,6 +2,7 @@
     import MainButton from "./buttons/MainButton.svelte";
     import ChildButton from "./buttons/ChildButton.svelte";
     import ConfettiBackground from "./ConfettiBackground.svelte";
+    import {clientMenuOpen, toggleBackgroundAnimation} from "../common/background";
     import ButtonContainer from "../common/buttons/ButtonContainer.svelte";
     import IconTextButton from "../common/buttons/IconTextButton.svelte";
     import IconButton from "../common/buttons/IconButton.svelte";
@@ -10,18 +11,16 @@
         exitClient,
         getClientUpdate,
         openScreen,
-        toggleBackgroundShaderEnabled,
         toggleBasicMode
     } from "../../../integration/rest";
     import {fly} from "svelte/transition";
-    import {onMount} from "svelte";
+    import {onDestroy, onMount} from "svelte";
     import {notification} from "../common/header/notification_store";
     import {isAnniversary} from "../../../util/utils";
     import {escapeLayer} from "../../../integration/escape";
     import {prefetchServers} from "../multiplayer/server_store";
 
-    let regularButtonsShown = true;
-    let clientButtonsShown = false;
+    onDestroy(() => clientMenuOpen.set(false));
 
     onMount(() => {
         setTimeout(async () => {
@@ -39,17 +38,11 @@
     });
 
     function toggleButtons() {
-        if (clientButtonsShown) {
-            clientButtonsShown = false;
-            regularButtonsShown = true;
-        } else {
-            regularButtonsShown = false;
-            clientButtonsShown = true;
-        }
+        $clientMenuOpen = !$clientMenuOpen;
     }
 
     const layer = escapeLayer(toggleButtons);
-    $: layer.setOpen(clientButtonsShown);
+    $: layer.setOpen($clientMenuOpen);
 </script>
 
 <div class="title-screen">
@@ -59,7 +52,7 @@
 
     <div class="content">
         <div class="main-buttons">
-            {#if regularButtonsShown}
+            {#if !$clientMenuOpen}
                 <MainButton title="Singleplayer" icon="singleplayer" index={0}
                             on:click={() => openScreen("singleplayer")}/>
 
@@ -71,7 +64,7 @@
                 </MainButton>
                 <MainButton title="LiquidBounce" icon="liquidbounce" on:click={toggleButtons} index={2}/>
                 <MainButton title="Options" icon="options" on:click={() => openScreen("options")} index={3}/>
-            {:else if clientButtonsShown}
+            {:else}
                 <MainButton title="Proxy Manager" icon="proxymanager" on:click={() => openScreen("proxymanager")}
                             index={0}/>
                 <MainButton title="Click GUI" icon="clickgui" on:click={() => openScreen("clickgui")} index={1}/>
@@ -80,24 +73,26 @@
             {/if}
         </div>
 
-        <div class="additional-buttons" in:fly|global={{duration: 180, y: 20}}>
-            <ButtonContainer>
-                <IconTextButton icon="icon-exit.svg" title="Exit" on:click={exitClient}/>
-                <IconTextButton icon="icon-eye.svg" title="Basic Mode" on:click={toggleBasicMode}/>
-                <IconButton icon="change-background" title="Toggle Shader" on:click={toggleBackgroundShaderEnabled}/>
-            </ButtonContainer>
-        </div>
+        <div class="footer">
+            <div class="additional-buttons" in:fly|global={{duration: 180, y: 20}}>
+                <ButtonContainer>
+                    <IconTextButton icon="icon-exit.svg" title="Exit" variant="danger" on:click={exitClient}/>
+                    <IconTextButton icon="icon-eye.svg" title="Basic Mode" on:click={toggleBasicMode}/>
+                    <IconButton icon="change-background" title="Toggle Animation" on:click={toggleBackgroundAnimation}/>
+                </ButtonContainer>
+            </div>
 
-        <div class="social-buttons" in:fly|global={{duration: 180, y: 20}}>
-            <ButtonContainer>
-                <IconButton title="Forum" icon="nodebb" on:click={() => openLink("MAINTAINER_FORUM")}/>
-                <IconButton title="GitHub" icon="github" on:click={() => openLink("MAINTAINER_GITHUB")}/>
-                <IconButton title="Discord" icon="discord" on:click={() => openLink("MAINTAINER_DISCORD")}/>
-                <IconButton title="Twitter" icon="twitter" on:click={() => openLink("MAINTAINER_TWITTER")}/>
-                <IconButton title="YouTube" icon="youtube" on:click={() => openLink("MAINTAINER_YOUTUBE")}/>
-                <IconTextButton title="liquidbounce.net" icon="icon-liquidbounce.net.svg"
-                                on:click={() => openLink("CLIENT_WEBSITE")}/>
-            </ButtonContainer>
+            <div class="social-buttons" in:fly|global={{duration: 180, y: 20}}>
+                <ButtonContainer>
+                    <IconButton title="Forum" icon="nodebb" hoverColor="#4699ff" on:click={() => openLink("MAINTAINER_FORUM")}/>
+                    <IconButton title="GitHub" icon="github" on:click={() => openLink("MAINTAINER_GITHUB")}/>
+                    <IconButton title="Discord" icon="discord" hoverColor="#5865f2" on:click={() => openLink("MAINTAINER_DISCORD")}/>
+                    <IconButton title="Twitter" icon="twitter" hoverColor="#1da1f2" on:click={() => openLink("MAINTAINER_TWITTER")}/>
+                    <IconButton title="YouTube" icon="youtube" hoverColor="#ff0033" on:click={() => openLink("MAINTAINER_YOUTUBE")}/>
+                    <IconTextButton title="liquidbounce.net" icon="icon-liquidbounce.net.svg"
+                                    on:click={() => openLink("CLIENT_WEBSITE")}/>
+                </ButtonContainer>
+            </div>
         </div>
     </div>
 </div>
@@ -113,26 +108,28 @@
 
     .content {
         flex: 1;
-        display: grid;
-        grid-template-areas:
-            "a ."
-            "b c";
-        grid-template-rows: 1fr max-content;
-        grid-template-columns: 1fr max-content;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 20px;
     }
 
     .main-buttons {
         display: flex;
         flex-direction: column;
         row-gap: 25px;
-        grid-area: a;
     }
 
-    .additional-buttons {
-        grid-area: b;
+    .footer {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 15px;
     }
 
-    .social-buttons {
-        grid-area: c;
+    @media (max-height: 440px) {
+        .main-buttons {
+            zoom: 0.8;
+        }
     }
 </style>

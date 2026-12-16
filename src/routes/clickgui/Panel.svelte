@@ -164,7 +164,7 @@
         if (scrollPositionSaveTimeout !== undefined) {
             clearTimeout(scrollPositionSaveTimeout);
         }
-        scrollPositionSaveTimeout = setTimeout(() => {
+        scrollPositionSaveTimeout = window.setTimeout(() => {
             savePanelConfig();
         }, 500)
     }

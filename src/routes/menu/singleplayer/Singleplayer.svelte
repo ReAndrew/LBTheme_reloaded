@@ -106,7 +106,7 @@
 
 <BottomButtonWrapper>
     <ButtonContainer>
-        <IconTextButton icon="icon-plus-circle.svg" title="Add" on:click={() => openScreen("create_world")}/>
+        <IconTextButton icon="icon-plus-circle.svg" title="Add" variant="success" on:click={() => openScreen("create_world")}/>
     </ButtonContainer>
 
     <ButtonContainer>

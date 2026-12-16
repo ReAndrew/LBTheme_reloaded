@@ -20,6 +20,7 @@
 
   .arrow {
     width: 9px;
+    min-height: 14px;
     margin-left: 11px;
     position: relative;
     cursor: pointer;

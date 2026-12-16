@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080">
+<style>
+  .mist { animation: mist 15s ease-in-out infinite alternate }
+  @keyframes mist { from {opacity:0; transform:translate(0,0)} to {opacity:.065; transform:translate(72px,-27px)} }
+  @media (prefers-reduced-motion: reduce) { .mist { animation: none } }
+</style>
+<defs>
+  <radialGradient id="haze">
+    <stop stop-color="#9b7fee"/><stop offset="1" stop-color="#624fc5" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<g id="aurora" transform="rotate(-37 650 545)">
+  <g class="mist" opacity="0" fill="url(#haze)">
+    <ellipse cx="538" cy="586" rx="475" ry="83"/>
+    <ellipse cx="1008" cy="490" rx="309" ry="42"/>
+  </g>
+</g>
+</svg>

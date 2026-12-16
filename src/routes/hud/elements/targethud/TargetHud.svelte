@@ -13,7 +13,7 @@
     let hideTimeout: number;
 
     function startHideTimeout() {
-        hideTimeout = setTimeout(() => {
+        hideTimeout = window.setTimeout(() => {
             visible = false;
         }, 1000);
     }

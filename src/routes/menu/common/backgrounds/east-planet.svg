@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1920" height="1080" viewBox="0 0 1920 1080">
+<style>
+  .float { animation: float 9s ease-in-out infinite alternate }
+  @keyframes float { from {transform:translateY(0)} to {transform:translateY(-4px)} }
+  @media (prefers-reduced-motion: reduce) { .float { animation: none } }
+</style>
+<defs>
+  <clipPath id="east-disc"><circle cx="1761.5" cy="295" r="69.2"/></clipPath>
+  <clipPath id="east-light"><path d="M1743 223 Q1694 294 1740 363 H1683 V223Z"/></clipPath>
+</defs>
+<g id="east-planet" class="float" style="animation-duration:12s">
+  <g clip-path="url(#east-disc)">
+    <rect x="1690" y="224" width="143" height="142" fill="#181135"/>
+    <path fill="#31294e" d="M1688 295 Q1763 265 1815 239 Q1766 302 1738 360 L1684 348Z"/>
+    <g clip-path="url(#east-light)">
+      <rect x="1687" y="225" width="58" height="140" fill="#241a53"/>
+      <path fill="#48407b" d="M1687 295 1736 274 1740 369 1684 348Z"/>
+    </g>
+    <circle cx="1784.6" cy="282.2" r="1.6" fill="#181135"/>
+    <circle cx="1778.7" cy="287.3" r="1.3" fill="#181135"/>
+    <circle cx="1775.3" cy="291.3" r="1.6" fill="#181135"/>
+    <circle cx="1762.7" cy="293.2" r="1.3" fill="#181135"/>
+    <circle cx="1770.5" cy="294.3" r="1.6" fill="#181135"/>
+    <circle cx="1773.7" cy="293.5" r="1.6" fill="#181135"/>
+    <circle cx="1764.5" cy="294.9" r="1.4" fill="#181135"/>
+    <circle cx="1773.0" cy="298.2" r="1.6" fill="#181135"/>
+    <circle cx="1747.9" cy="299.0" r="1.1" fill="#181135"/>
+    <circle cx="1768.0" cy="300.0" r="1.1" fill="#181135"/>
+    <circle cx="1746.0" cy="301.3" r="1.1" fill="#181135"/>
+    <circle cx="1760.0" cy="305.6" r="1.1" fill="#181135"/>
+    <circle cx="1756.0" cy="306.1" r="1.1" fill="#181135"/>
+    <circle cx="1743.4" cy="311.0" r="0.9" fill="#20183c"/>
+    <circle cx="1753.9" cy="310.9" r="1.1" fill="#181135"/>
+    <circle cx="1763.5" cy="312.1" r="1.3" fill="#181135"/>
+    <circle cx="1745.6" cy="312.9" r="1.6" fill="#181135"/>
+    <circle cx="1758.6" cy="313.0" r="1.2" fill="#181135"/>
+    <circle cx="1753.0" cy="319.6" r="1.5" fill="#181135"/>
+    <circle cx="1727.3" cy="319.5" r="1.2" fill="#181135"/>
+    <circle cx="1745.8" cy="320.8" r="1.2" fill="#181135"/>
+    <circle cx="1753.8" cy="321.3" r="1.6" fill="#181135"/>
+    <circle cx="1739.9" cy="322.3" r="0.9" fill="#1b1439"/>
+    <circle cx="1725.3" cy="325.1" r="1.2" fill="#181135"/>
+    <circle cx="1716.6" cy="327.3" r="1.1" fill="#241a53"/>
+    <circle cx="1743.6" cy="327.6" r="1.1" fill="#181135"/>
+    <circle cx="1728.5" cy="330.0" r="1.2" fill="#181135"/>
+    <circle cx="1739.7" cy="330.9" r="1.5" fill="#181135"/>
+    <circle cx="1746.5" cy="331.4" r="1.6" fill="#181135"/>
+    <circle cx="1729.2" cy="336.4" r="1.1" fill="#181135"/>
+    <circle cx="1744.7" cy="337.3" r="1.6" fill="#181135"/>
+    <circle cx="1716.9" cy="338.0" r="1.1" fill="#241a53"/>
+    <circle cx="1736.8" cy="338.0" r="0.9" fill="#1a1337"/>
+    <circle cx="1712.3" cy="339.6" r="1.2" fill="#241a53"/>
+    <circle cx="1718.9" cy="339.2" r="1.1" fill="#241a53"/>
+    <circle cx="1736.1" cy="342.0" r="1.1" fill="#20183d"/>
+    <circle cx="1727.3" cy="344.4" r="1.0" fill="#241b44"/>
+    <circle cx="1721.3" cy="344.7" r="1.1" fill="#241a53"/>
+    <circle cx="1738.3" cy="344.1" r="1.5" fill="#181135"/>
+  </g>
+  <g id="ring" fill="none" stroke-linecap="round" stroke-width="5.8">
+    <path stroke="#41385e" d="M1751 269 C1762 239 1781 189 1800 174 C1805 170 1815 183 1801 228"/>
+    <path stroke="#493e71" d="M1730 351 C1728 390 1729 402 1736 402 Q1745 397 1754 371"/>
+    <path stroke="#30274d" d="M1751 269 Q1764 232 1778 204"/>
+    <path stroke="#30274d" stroke-width="4" d="M1801 228 L1805 214"/>
+    <path stroke="#453d5f" d="M1747 386 L1754 371"/>
+  </g>
+</g>
+</svg>

@@ -8,14 +8,16 @@
     import Scoreboard from "./elements/Scoreboard.svelte";
     import {onMount, setContext} from "svelte";
     import {
+        getPreviewHotbar,
         getClientInfo,
         getComponents,
         getGameWindow,
-        getMetadata,
+        getClientTheme,
         getNativeComponents
     } from "../../integration/rest";
+    import {isExternalTheme} from "../../integration/host";
     import {listen} from "../../integration/ws";
-    import type {HudComponent, Metadata} from "../../integration/types";
+    import type {HudComponent} from "../../integration/types";
     import Taco from "./elements/taco/Taco.svelte";
     import type {ComponentsUpdateEvent, ScaleFactorChangeEvent} from "../../integration/events";
     import Keystrokes from "./elements/keystrokes/Keystrokes.svelte";
@@ -39,11 +41,17 @@
     export let magneticTargetIds: string[] = [];
 
     let zoom = 100;
-    let metadata: Metadata;
+    let themeId: string;
+    let receivedThemeUpdate = false;
     let nativeComponents: HudComponent[] = [];
     let themeComponents: HudComponent[] = [];
 
     $: renderedComponents = inEditor ? [...nativeComponents, ...themeComponents] : themeComponents;
+
+    // Offhand sits four slot widths plus 65px left of the hotbar center.
+    $: hotbarAlignment = renderedComponents.find(c => c.name === "Hotbar" && c.settings.enabled)?.settings.alignment;
+    $: offhandCenter = hotbarAlignment?.horizontalAlignment === "CenterTranslated"
+        ? hotbarAlignment.horizontalOffset - (4 * 45 + 65) : undefined;
 
     setContext(HUD_EDITOR_ELEMENTS_CONTEXT, new Map<string, HTMLElement>());
 
@@ -53,11 +61,30 @@
         const gameWindow = await getGameWindow();
         zoom = gameWindow.scaleFactor * 50;
 
-        metadata = await getMetadata();
-        [nativeComponents, themeComponents] = await Promise.all([
+        const {id, metadata} = await getClientTheme();
+        const preview = !inEditor && (isExternalTheme || id !== metadata.id);
+        themeId = preview ? metadata.id : id;
+
+        const [native, registered, hotbar] = await Promise.all([
             inEditor ? getNativeComponents() : Promise.resolve([]),
-            getComponents(metadata.id)
+            getComponents(id),
+            preview ? getPreviewHotbar(metadata.id).catch(error => {
+                console.warn("[HUD] Cannot load the preview hotbar", error);
+                return null;
+            }) : null
         ]);
+        nativeComponents = native;
+        if (receivedThemeUpdate) return;
+
+        if (!preview) {
+            themeComponents = registered;
+            return;
+        }
+
+        // Only the active theme can suppress Minecraft's own hotbar. The registered
+        // theme supplies preview widgets, but its Hotbar toggle may be unrelated.
+        const widgets = registered.filter(c => c.name !== "Hotbar");
+        themeComponents = hotbar ? [...widgets, hotbar] : widgets;
     });
 
     listen("scaleFactorChange", (data: ScaleFactorChangeEvent) => {
@@ -69,7 +96,8 @@
             nativeComponents = event.components;
         }
 
-        if (event.source === "theme" && event.themeId === metadata?.id) {
+        if (event.source === "theme" && event.themeId === themeId) {
+            receivedThemeUpdate = true;
             themeComponents = event.components;
         }
     });
@@ -83,6 +111,7 @@
                     {onDragStateChange}
                     componentId={c.id}
                     componentName={c.name}
+                    snapCenterX={c.name === "ArmorItems" && c.settings.layout !== "Horizontal" ? offhandCenter : undefined}
                     alignment={c.settings.alignment}
                     zIndex={c.settings.zIndex ?? 0}
                     magneticallyReferenced={magneticTargetIds.includes(c.id)}
@@ -108,8 +137,9 @@
                 {:else if c.name === "ArmorItems"}
                     <GenericPlayerInventory
                             rowLength={c.settings.layout === "Horizontal" ? 4 : 1}
+                            equipmentSlots
                             backgroundColor="transparent"
-                            gap="2px"
+                            gap="5px"
                             getRenderedStacks={it => Array.from(it.armor).reverse()}
                     />
                 {:else if c.name === "InventoryStatistics"}
@@ -125,15 +155,15 @@
                 {:else if c.name === "Keystrokes"}
                     <Keystrokes/>
                 {:else if c.name === "Effects"}
-                    <Effects/>
+                    <Effects showIcons={c.settings.showIcons}/>
                 {:else if c.name === "Text"}
                     <Text settings={c.settings}/>
                 {:else if c.name === "Image"}
                     <Image componentId={c.id} settings={c.settings}/>
                 {:else if c.name === "KeyBinds"}
-                    <KeyBinds/>
+                    <KeyBinds columns={c.settings.columns} hiddenModules={c.settings.hiddenModules}/>
                 {:else if c.name === "ClosedCaptions"}
-                    <ClosedCaptions/>
+                    <ClosedCaptions {inEditor} textAlignment={c.settings.textAlignment}/>
                 {:else if c.width !== undefined && c.height !== undefined}
                     <div></div>
                 {/if}
