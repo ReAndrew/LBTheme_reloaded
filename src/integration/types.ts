@@ -253,6 +253,7 @@ export interface PlayerData {
     pitch: number;
     armor: number;
     food: number;
+    saturation?: number;
     air: number;
     maxAir: number;
     experienceLevel: number;

@@ -4,6 +4,8 @@ A custom [LiquidBounce](https://liquidbounce.net/) theme built with Svelte and V
 
 ## Install
 
+Get the theme from [LiquidBounce Marketplace](https://liquidbounce.net/resources/962) or install a GitHub build manually.
+
 1. Download `lb_reloaded.zip` from [GitHub Releases](https://github.com/ReAndrew/LBTheme_reloaded/releases).
 2. Run `.client theme browse` in LiquidBounce.
 3. Extract the archive into the themes directory and rename the extracted `dist` folder to `lb_reloaded`. Check that `lb_reloaded/metadata.json` exists.
@@ -17,6 +19,12 @@ For updates, replace the contents of the theme folder with the new build and run
 - Configure menu animation speed and background movement.
 - Open the HUD editor to select one or two columns in KeyBinds and choose which bound modules to show. Hiding an entry keeps its key binding active.
 - Toggle effect icons, align closed captions and arrange armor slots vertically or horizontally. The custom hotbar is enabled by default.
+- The health bar turns green for Poison and black with a light border for Wither. Wither takes priority when both effects are active.
+- A light overlay shrinks as each HUD notification counts down. Toggling the same module again restarts the timer.
+
+### Optional saturation indicator
+
+On LiquidBounce 0.43.1 with Minecraft 26.3, install the [ReLoaded Saturation companion](saturation/README.md) to display saturation as a gold outline on the hunger bar. Toggle it in **HUD Editor → Hotbar → Show Saturation**. The companion is distributed separately from the theme ZIP.
 
 ## Development
 

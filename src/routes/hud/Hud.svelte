@@ -131,7 +131,7 @@
                 {:else if c.name === "BlockCounter"}
                     <BlockCounter settings={c.settings}/>
                 {:else if c.name === "Hotbar"}
-                    <HotBar/>
+                    <HotBar showSaturation={c.settings.showSaturation}/>
                 {:else if c.name === "Scoreboard"}
                     <Scoreboard settings={c.settings}/>
                 {:else if c.name === "ArmorItems"}

@@ -9,6 +9,13 @@
     "verticalAlignment": "Bottom",
     "verticalOffset": 15
   },
+  "values": [
+    {
+      "type": "BOOLEAN",
+      "name": "ShowSaturation",
+      "value": true
+    }
+  ],
   "tweaks": [
     "TWEAK_HOTBAR",
     "DISABLE_STATUS_BAR",

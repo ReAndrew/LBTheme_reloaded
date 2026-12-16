@@ -1,17 +1,38 @@
 <script lang="ts">
+    export let id: number;
+    export let duration: number;
     export let title: string;
     export let message: string;
     export let severity: string;
 </script>
 
 <div class="notification">
+    {#key id}
+        <div class="remaining" aria-hidden="true" style:animation-duration={duration + "ms"}></div>
+    {/key}
     <div class="icon {severity.toString().toLowerCase()}"></div>
     <div class="title">{title}</div>
     <div class="message">{message}</div>
 </div>
 
 <style lang="scss">
+  .remaining {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: rgb(255 255 255 / 11%);
+    transform-origin: left;
+    animation: countdown linear forwards;
+    pointer-events: none;
+  }
+
+  @keyframes countdown {
+    to { transform: scaleX(0); }
+  }
+
   .notification {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-areas:
             "a b"

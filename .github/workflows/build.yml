@@ -41,8 +41,13 @@ jobs:
       - name: Build project
         run: npm run build
 
-      - name: Create dist archive
-        run: zip -r ${{ env.ZIP_NAME }}.zip dist/
+      - name: Create and check dist archive
+        run: |
+          test -s dist/index.html
+          jq -e '.id == "lb_reloaded"' dist/metadata.json
+          zip -qr "$ZIP_NAME.zip" dist/
+          unzip -tq "$ZIP_NAME.zip"
+          sha256sum "$ZIP_NAME.zip"
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
@@ -55,7 +60,9 @@ jobs:
         run: |
           COMMIT_HASH=$(git rev-parse --short HEAD)
           TAG="build-$COMMIT_HASH-$(date +'%Y%m%d%H%M%S')"
-          echo "version=$TAG" >> $GITHUB_OUTPUT
+          echo "version=$TAG" >> "$GITHUB_OUTPUT"
+          echo "THEME_VERSION=$(jq -r .version dist/metadata.json)" >> "$GITHUB_ENV"
+          git log -1 --format=%B > "$RUNNER_TEMP/changes.md"
 
       - name: Create tag and GitHub prerelease
         env:
@@ -63,7 +70,7 @@ jobs:
           TAG: ${{ steps.version_tag.outputs.version }}
         run: |
           gh release create "$TAG" "$ZIP_NAME.zip" --target "$GITHUB_SHA" --prerelease \
-            --title "LiquidBounce ReLoaded $TAG" --notes "Automated build from $GITHUB_SHA"
+            --title "LiquidBounce ReLoaded $THEME_VERSION ($TAG)" --notes-file "$RUNNER_TEMP/changes.md"
 
       - name: Upload to LiquidBounce Marketplace
         if: env.MARKETPLACE_ITEM_ID != ''
@@ -73,10 +80,15 @@ jobs:
         run: |
           [[ "$MARKETPLACE_ITEM_ID" =~ ^[1-9][0-9]*$ ]] || { echo "Invalid marketplace item ID"; exit 1; }
           test -n "$API_TOKEN" || { echo "Missing API_TOKEN secret"; exit 1; }
-          curl --fail --silent --show-error --output /dev/null \
+          response="$RUNNER_TEMP/marketplace.json"
+          curl --fail-with-body --silent --show-error --output "$response" \
             "https://api.liquidbounce.net/api/v3/marketplace/$MARKETPLACE_ITEM_ID/revisions" \
             -H "Authorization: Bearer $API_TOKEN" \
             -F "file=@$ZIP_NAME.zip" \
             -F "version=$TAG" \
-            -F "changelog=Automated build from commit $GITHUB_SHA" \
-            -F "channel=alpha"
+            -F "changelog=<$RUNNER_TEMP/changes.md" \
+            -F "channel=alpha" || {
+              jq -r '.message // .error // "Marketplace upload failed"' "$response"
+              exit 1
+            }
+          jq '{id, item_id, version, status}' "$response"

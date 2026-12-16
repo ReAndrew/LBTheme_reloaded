@@ -1,7 +1,7 @@
 {
   "id": "lb_reloaded",
   "name": "LiquidBounce ReLoaded",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "authors": ["CCBlueX", "the_amicus"],
   "splash": {
     "animation": "splash/animation.json",

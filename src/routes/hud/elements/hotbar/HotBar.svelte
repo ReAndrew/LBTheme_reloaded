@@ -8,6 +8,15 @@
     import TextComponent from "../../../menu/common/TextComponent.svelte";
     import type {ClientPlayerDataEvent, OverlayMessageEvent} from "../../../../integration/events";
 
+    export let showSaturation = true;
+
+    let saturation = 0;
+    let effects: PlayerData["effects"] | undefined;
+    $: withered = effects?.some(e => e.effect === "minecraft:wither") ?? false;
+    $: poisoned = effects?.some(e => e.effect === "minecraft:poison") ?? false;
+    $: healthColor = withered ? "var(--hotbar-wither-color)"
+        : poisoned ? "var(--hotbar-poison-color)" : "var(--hotbar-health-color)";
+
     let lastSlot = 0;
     let currentSlot = 0;
     let playerData: PlayerData | null = null;
@@ -44,7 +53,21 @@
         }
     }
 
+    listen("clientPlayerEffect", event => {
+        effects = event.effects;
+    });
+
+    listen("reloadedSaturation", event => {
+        saturation = Number.isFinite(event.value) ? event.value : 0;
+    });
+
+    listen("disconnect", () => {
+        saturation = 0;
+        effects = undefined;
+    });
+
     listen("clientPlayerData", (event: ClientPlayerDataEvent) => {
+        effects = event.playerData.effects;
         updatePlayerData(event.playerData);
     });
 
@@ -59,7 +82,11 @@
     });
 
     onMount(async () => {
-        updatePlayerData(await getPlayerData());
+        const initial = await getPlayerData();
+        if (!playerData && initial) {
+            effects ??= initial.effects;
+            updatePlayerData(initial);
+        }
     });
 </script>
 
@@ -120,7 +147,8 @@
                     <Status
                             max={playerData.maxHealth}
                             value={playerData.health}
-                            color="var(--hotbar-health-color)"
+                            color={healthColor}
+                            edge={withered ? "var(--hotbar-wither-edge)" : null}
                             alignRight={false}
                             icon="heart"
                     />
@@ -130,6 +158,7 @@
                             color="var(--hotbar-hunger-color)"
                             alignRight={true}
                             icon="food"
+                            saturation={showSaturation ? playerData.saturation ?? saturation : 0}
                     />
                 </div>
             {/if}

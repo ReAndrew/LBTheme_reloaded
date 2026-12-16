@@ -20,13 +20,15 @@
 
     $: cSettings = settings as HudNotificationsSettings;
 
+    const duration = 3000;
+    let nextId = 0;
     let notifications: TNotification[] = [];
 
     function addNotification(title: string, message: string, severity: NotificationSeverity) {
         if (!cSettings.severities.includes(severity)) return;
 
-        let animationKey = Date.now();
-        const id = animationKey;
+        const id = ++nextId;
+        let animationKey = id;
 
         if (severity === "ENABLED" || severity === "DISABLED") {
             // Check if there still exists an enable/disable notification for the same module
@@ -48,7 +50,7 @@
         
         setTimeout(() => {
             notifications = notifications.filter((n) => n.id !== id);
-        }, 3000);
+        }, duration);
     }
 
     listen("notification", (e: NotificationEvent) => {
@@ -57,13 +59,13 @@
 </script>
 
 <div class="notifications">
-    {#each notifications as {title, message, severity, animationKey} (animationKey)}
+    {#each notifications as {id, title, message, severity, animationKey} (animationKey)}
         <div
                 animate:flip={{ duration: 200 }}
                 in:fly={{ x: 30, duration: 160 }}
                 out:fly={{ x: 30, duration: 160 }}
         >
-            <Notification {title} {message} {severity}/>
+            <Notification {title} {message} {severity} {id} {duration}/>
         </div>
     {/each}
 </div>

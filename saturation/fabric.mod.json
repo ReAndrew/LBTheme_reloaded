@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "lb_reloaded_saturation",
+  "version": "1.0.0",
+  "name": "ReLoaded Saturation",
+  "description": "Sends the local player's food saturation to the LiquidBounce HUD.",
+  "environment": "client",
+  "entrypoints": {"client": ["reloaded.hud.Saturation"]},
+  "depends": {
+    "minecraft": "~26.3",
+    "liquidbounce": "*",
+    "fabric-lifecycle-events-v1": "*",
+    "fabric-language-kotlin": "*"
+  }
+}
